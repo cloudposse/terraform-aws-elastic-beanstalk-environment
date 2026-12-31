@@ -40,7 +40,7 @@ updating_max_batch = 1
 
 root_volume_size = 8
 
-root_volume_type = "gp2"
+root_volume_type = "gp3"
 
 autoscale_measure_name = "CPUUtilization"
 
