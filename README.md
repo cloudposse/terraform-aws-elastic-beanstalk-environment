@@ -197,6 +197,19 @@ module "elastic_beanstalk_environment" {
 }
 ```
 
+To attach multiple ACM/IAM SSL certificates to an Application Load Balancer HTTPS listener, pass them via `loadbalancer_certificate_arns` (when non-empty, it takes precedence over `loadbalancer_certificate_arn`):
+
+```hcl
+module "elastic_beanstalk_environment" {
+  source            = "cloudposse/elastic-beanstalk-environment/aws"
+  loadbalancer_type = "application"
+  loadbalancer_certificate_arns = [
+    "arn:aws:acm:us-east-1:111122223333:certificate/11111111-1111-1111-1111-111111111111",
+    "arn:aws:acm:us-east-1:111122223333:certificate/22222222-2222-2222-2222-222222222222"
+  ]
+}
+```
+
 > [!IMPORTANT]
 > In Cloud Posse's examples, we avoid pinning modules to specific versions to prevent discrepancies between the documentation
 > and the latest released versions. However, for your own projects, we strongly advise pinning each module to the exact version
@@ -327,7 +340,8 @@ module "elastic_beanstalk_environment" {
 | <a name="input_label_order"></a> [label\_order](#input\_label\_order) | The order in which the labels (ID elements) appear in the `id`.<br/>Defaults to ["namespace", "environment", "stage", "name", "attributes"].<br/>You can omit any of the 6 labels ("tenant" is the 6th), but at least one must be present. | `list(string)` | `null` | no |
 | <a name="input_label_value_case"></a> [label\_value\_case](#input\_label\_value\_case) | Controls the letter case of ID elements (labels) as included in `id`,<br/>set as tag values, and output by this module individually.<br/>Does not affect values of tags passed in via the `tags` input.<br/>Possible values: `lower`, `title`, `upper` and `none` (no transformation).<br/>Set this to `title` and set `delimiter` to `""` to yield Pascal Case IDs.<br/>Default value: `lower`. | `string` | `null` | no |
 | <a name="input_labels_as_tags"></a> [labels\_as\_tags](#input\_labels\_as\_tags) | Set of labels (ID elements) to include as tags in the `tags` output.<br/>Default is to include all labels.<br/>Tags with empty values will not be included in the `tags` output.<br/>Set to `[]` to suppress all generated tags.<br/>**Notes:**<br/>  The value of the `name` tag, if included, will be the `id`, not the `name`.<br/>  Unlike other `null-label` inputs, the initial setting of `labels_as_tags` cannot be<br/>  changed in later chained modules. Attempts to change it will be silently ignored. | `set(string)` | <pre>[<br/>  "default"<br/>]</pre> | no |
-| <a name="input_loadbalancer_certificate_arn"></a> [loadbalancer\_certificate\_arn](#input\_loadbalancer\_certificate\_arn) | Load Balancer SSL certificate ARN. The certificate must be present in AWS Certificate Manager | `string` | `""` | no |
+| <a name="input_loadbalancer_certificate_arn"></a> [loadbalancer\_certificate\_arn](#input\_loadbalancer\_certificate\_arn) | Load Balancer SSL certificate ARN. The certificate must be present in AWS Certificate Manager. Ignored when `loadbalancer_certificate_arns` is non-empty. | `string` | `""` | no |
+| <a name="input_loadbalancer_certificate_arns"></a> [loadbalancer\_certificate\_arns](#input\_loadbalancer\_certificate\_arns) | Ordered list of SSL certificate ARNs (ACM or IAM) for the HTTPS listener (`aws:elbv2:listener:443` -> `SSLCertificateArns`). When non-empty, takes precedence over `loadbalancer_certificate_arn`. Multiple certificates are supported on Application Load Balancers; Classic Load Balancers support at most one certificate. | `list(string)` | `[]` | no |
 | <a name="input_loadbalancer_connection_idle_timeout"></a> [loadbalancer\_connection\_idle\_timeout](#input\_loadbalancer\_connection\_idle\_timeout) | Classic load balancer only: Number of seconds that the load balancer waits for any data to be sent or received over the connection. If no data has been sent or received after this time period elapses, the load balancer closes the connection. | `number` | `60` | no |
 | <a name="input_loadbalancer_crosszone"></a> [loadbalancer\_crosszone](#input\_loadbalancer\_crosszone) | Configure the classic load balancer to route traffic evenly across all instances in all Availability Zones rather than only within each zone. | `bool` | `true` | no |
 | <a name="input_loadbalancer_is_shared"></a> [loadbalancer\_is\_shared](#input\_loadbalancer\_is\_shared) | Flag to create a shared application loadbalancer. Only when loadbalancer\_type = "application" https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environments-cfg-alb-shared.html | `bool` | `false` | no |
