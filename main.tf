@@ -265,6 +265,8 @@ locals {
   # https://github.com/terraform-providers/terraform-provider-aws/issues/3963
   tags = { for t in keys(module.this.tags) : t => module.this.tags[t] if t != "Name" && t != "Namespace" }
 
+  loadbalancer_certificate_arns = length(var.loadbalancer_certificate_arns) > 0 ? distinct(var.loadbalancer_certificate_arns) : (var.loadbalancer_certificate_arn != "" ? [var.loadbalancer_certificate_arn] : [])
+
   classic_elb_settings = [
     {
       namespace = "aws:elb:loadbalancer"
@@ -295,7 +297,7 @@ locals {
     {
       namespace = "aws:elb:listener"
       name      = "ListenerEnabled"
-      value     = var.http_listener_enabled || var.loadbalancer_certificate_arn == "" ? "true" : "false"
+      value     = var.http_listener_enabled || length(local.loadbalancer_certificate_arns) == 0 ? "true" : "false"
     },
     {
       namespace = "aws:elb:listener:443"
@@ -310,12 +312,12 @@ locals {
     {
       namespace = "aws:elb:listener:443"
       name      = "SSLCertificateId"
-      value     = var.loadbalancer_certificate_arn
+      value     = try(local.loadbalancer_certificate_arns[0], "")
     },
     {
       namespace = "aws:elb:listener:443"
       name      = "ListenerEnabled"
-      value     = var.loadbalancer_certificate_arn == "" ? "false" : "true"
+      value     = length(local.loadbalancer_certificate_arns) == 0 ? "false" : "true"
     },
     {
       namespace = "aws:elb:listener:${var.ssh_listener_port}"
@@ -369,7 +371,7 @@ locals {
     {
       namespace = "aws:elbv2:listener:default"
       name      = "ListenerEnabled"
-      value     = var.http_listener_enabled || var.loadbalancer_certificate_arn == "" ? "true" : "false"
+      value     = var.http_listener_enabled || length(local.loadbalancer_certificate_arns) == 0 ? "true" : "false"
     },
     {
       namespace = "aws:elbv2:loadbalancer"
@@ -379,7 +381,7 @@ locals {
     {
       namespace = "aws:elbv2:listener:443"
       name      = "ListenerEnabled"
-      value     = var.loadbalancer_certificate_arn == "" ? "false" : "true"
+      value     = length(local.loadbalancer_certificate_arns) == 0 ? "false" : "true"
     },
     {
       namespace = "aws:elbv2:listener:443"
@@ -389,7 +391,7 @@ locals {
     {
       namespace = "aws:elbv2:listener:443"
       name      = "SSLCertificateArns"
-      value     = var.loadbalancer_certificate_arn
+      value     = join(",", local.loadbalancer_certificate_arns)
     },
     {
       namespace = "aws:elbv2:listener:443"
@@ -1008,6 +1010,13 @@ resource "aws_elastic_beanstalk_environment" "default" {
     aws_iam_role_policy_attachment.service,
     aws_iam_role_policy_attachment.enhanced_health,
   ]
+
+  lifecycle {
+    precondition {
+      condition     = var.loadbalancer_type != "classic" || length(local.loadbalancer_certificate_arns) <= 1
+      error_message = "Classic Load Balancers only support a single SSL certificate. Use loadbalancer_type = \"application\" for multiple certificates."
+    }
+  }
 }
 
 resource "random_string" "elb_logs_suffix" {

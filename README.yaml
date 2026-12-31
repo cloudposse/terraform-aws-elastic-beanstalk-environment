@@ -212,5 +212,18 @@ usage: |2-
   }
   ```
 
+  To attach multiple ACM/IAM SSL certificates to an Application Load Balancer HTTPS listener, pass them via `loadbalancer_certificate_arns` (when non-empty, it takes precedence over `loadbalancer_certificate_arn`):
+
+  ```hcl
+  module "elastic_beanstalk_environment" {
+    source            = "cloudposse/elastic-beanstalk-environment/aws"
+    loadbalancer_type = "application"
+    loadbalancer_certificate_arns = [
+      "arn:aws:acm:us-east-1:111122223333:certificate/11111111-1111-1111-1111-111111111111",
+      "arn:aws:acm:us-east-1:111122223333:certificate/22222222-2222-2222-2222-222222222222"
+    ]
+  }
+  ```
+
 include: []
 contributors: []

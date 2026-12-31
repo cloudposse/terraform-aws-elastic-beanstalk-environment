@@ -284,7 +284,21 @@ variable "logs_retention_in_days" {
 variable "loadbalancer_certificate_arn" {
   type        = string
   default     = ""
-  description = "Load Balancer SSL certificate ARN. The certificate must be present in AWS Certificate Manager"
+  description = "Load Balancer SSL certificate ARN. The certificate must be present in AWS Certificate Manager. Ignored when `loadbalancer_certificate_arns` is non-empty."
+}
+
+variable "loadbalancer_certificate_arns" {
+  type        = list(string)
+  default     = []
+  nullable    = false
+  description = "Ordered list of SSL certificate ARNs (ACM or IAM) for the HTTPS listener (`aws:elbv2:listener:443` -> `SSLCertificateArns`). When non-empty, takes precedence over `loadbalancer_certificate_arn`. Multiple certificates are supported on Application Load Balancers; Classic Load Balancers support at most one certificate."
+
+  validation {
+    condition = alltrue([
+      for arn in var.loadbalancer_certificate_arns : can(regex("^arn:aws[a-z-]*:(acm:[a-z0-9-]+:[0-9]{12}:certificate/[^\\s]+|iam::[0-9]{12}:server-certificate/[^\\s]+)$", arn))
+    ])
+    error_message = "Each entry in loadbalancer_certificate_arns must be a valid AWS ACM or IAM server certificate ARN."
+  }
 }
 
 variable "loadbalancer_ssl_policy" {
