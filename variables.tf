@@ -22,8 +22,8 @@ variable "environment_type" {
 
 variable "loadbalancer_type" {
   type        = string
-  default     = "classic"
-  description = "Load Balancer type, e.g. 'application' or 'classic'"
+  default     = "application"
+  description = "Load Balancer type, e.g. 'application', 'network', or 'classic'"
 }
 
 variable "loadbalancer_is_shared" {
@@ -110,7 +110,7 @@ variable "availability_zone_selector" {
 
 variable "instance_type" {
   type        = string
-  default     = "t2.micro"
+  default     = "t3.micro"
   description = "Instances type"
 }
 
@@ -349,7 +349,7 @@ variable "root_volume_size" {
 
 variable "root_volume_type" {
   type        = string
-  default     = "gp2"
+  default     = "gp3"
   description = "The type of the EBS root volume"
 }
 
@@ -487,7 +487,7 @@ variable "prefer_legacy_ssm_policy" {
 
 variable "prefer_legacy_service_policy" {
   type        = bool
-  default     = true
+  default     = false
   description = "Whether to use AWSElasticBeanstalkService (deprecated) or AWSElasticBeanstalkManagedUpdatesCustomerRolePolicy policy"
 }
 

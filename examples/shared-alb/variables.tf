@@ -20,7 +20,7 @@ variable "environment_type" {
 
 variable "loadbalancer_type" {
   type        = string
-  description = "Load Balancer type, e.g. 'application' or 'classic'"
+  description = "Load Balancer type, e.g. 'application', 'network', or 'classic'"
 }
 
 variable "loadbalancer_is_shared" {
