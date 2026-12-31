@@ -105,6 +105,7 @@ module "elastic_beanstalk_environment" {
 
   healthcheck_url  = var.healthcheck_url
   application_port = var.application_port
+  proxy_server     = var.proxy_server
 
   # https://docs.aws.amazon.com/elasticbeanstalk/latest/platforms/platforms-supported.html
   # https://docs.aws.amazon.com/elasticbeanstalk/latest/platforms/platforms-supported.html#platforms-supported.docker
