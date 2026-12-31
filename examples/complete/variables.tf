@@ -127,6 +127,12 @@ variable "application_port" {
   description = "Port application is listening on"
 }
 
+variable "proxy_server" {
+  type        = string
+  default     = null
+  description = "Web server to use as a proxy (`nginx`, `apache`, `apache/2.2`, or `none`)."
+}
+
 variable "root_volume_size" {
   type        = number
   description = "The size of the EBS root volume"

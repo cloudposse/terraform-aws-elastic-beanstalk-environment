@@ -590,6 +590,16 @@ resource "aws_elastic_beanstalk_environment" "default" {
     resource  = ""
   }
 
+  dynamic "setting" {
+    for_each = var.proxy_server == null ? [] : [var.proxy_server]
+    content {
+      namespace = "aws:elasticbeanstalk:environment:proxy"
+      name      = "ProxyServer"
+      value     = setting.value
+      resource  = ""
+    }
+  }
+
   setting {
     namespace = "aws:elasticbeanstalk:healthreporting:system"
     name      = "SystemType"

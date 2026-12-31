@@ -317,6 +317,17 @@ variable "application_port" {
   description = "Port application is listening on"
 }
 
+variable "proxy_server" {
+  type        = string
+  default     = null
+  description = "Web server to use as a proxy on the environment's instances (`aws:elasticbeanstalk:environment:proxy` -> `ProxyServer`). Valid values are `nginx`, `apache`, `apache/2.2` (legacy Amazon Linux AMI only), and `none`. When `null` (default), the platform default is used."
+
+  validation {
+    condition     = var.proxy_server == null || contains(["nginx", "apache", "apache/2.2", "none"], var.proxy_server)
+    error_message = "proxy_server must be one of \"nginx\", \"apache\", \"apache/2.2\", or \"none\"."
+  }
+}
+
 variable "preferred_start_time" {
   type        = string
   default     = "Sun:10:00"
