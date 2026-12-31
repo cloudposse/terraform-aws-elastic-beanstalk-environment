@@ -194,6 +194,18 @@ variable "env_vars" {
   description = "Map of custom ENV variables to be provided to the application running on Elastic Beanstalk, e.g. env_vars = { DB_USER = 'admin' DB_PASS = 'xxxxxx' }"
 }
 
+variable "env_secrets" {
+  type        = map(string)
+  default     = {}
+  description = "Map of environment variable names to AWS Secrets Manager secret ARNs (optionally with a `:json-key` suffix) or AWS Systems Manager Parameter Store parameter ARNs to be fetched during instance bootstrapping."
+}
+
+variable "env_secrets_kms_key_arns" {
+  type        = list(string)
+  default     = []
+  description = "List of customer-managed AWS KMS key ARNs used to encrypt secrets or parameters referenced in `env_secrets`."
+}
+
 variable "scheduled_actions" {
   type = list(object({
     name            = string

@@ -242,6 +242,45 @@ data "aws_iam_policy_document" "default" {
 
     effect = "Allow"
   }
+
+  dynamic "statement" {
+    for_each = length(var.env_secrets) > 0 ? [1] : []
+
+    content {
+      sid = "AllowEnvSecretsAccess"
+
+      actions = compact([
+        anytrue([for v in values(var.env_secrets) : split(":", v)[2] == "secretsmanager"]) ? "secretsmanager:GetSecretValue" : "",
+        anytrue([for v in values(var.env_secrets) : split(":", v)[2] == "ssm"]) ? "ssm:GetParameter" : "",
+      ])
+
+      resources = distinct(sort([
+        for v in values(var.env_secrets) : (
+          split(":", v)[2] == "secretsmanager"
+          ? join(":", slice(split(":", v), 0, 7))
+          : join(":", slice(split(":", v), 0, 6))
+        )
+      ]))
+
+      effect = "Allow"
+    }
+  }
+
+  dynamic "statement" {
+    for_each = length(var.env_secrets) > 0 && length(var.env_secrets_kms_key_arns) > 0 ? [1] : []
+
+    content {
+      sid = "AllowEnvSecretsKmsDecrypt"
+
+      actions = [
+        "kms:Decrypt",
+      ]
+
+      resources = distinct(sort(var.env_secrets_kms_key_arns))
+
+      effect = "Allow"
+    }
+  }
 }
 
 data "aws_iam_policy_document" "extended" {
@@ -998,13 +1037,28 @@ resource "aws_elastic_beanstalk_environment" "default" {
     }
   }
 
+  # Add environment secrets (AWS Secrets Manager / SSM Parameter Store ARNs) if provided
+  # https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.secrets.env-vars.html
+  dynamic "setting" {
+    for_each = var.env_secrets
+    content {
+      namespace = "aws:elasticbeanstalk:application:environmentsecrets"
+      name      = setting.key
+      value     = setting.value
+      resource  = ""
+    }
+  }
+
   # The ServiceRole setting only refers to the role by name, so make the
   # environment depend on the role's policy attachments too. Otherwise
   # Terraform can detach them on destroy while Elastic Beanstalk is still
   # terminating the environment, and the service role loses access to
   # Auto Scaling and Elastic Load Balancing.
+  # Also depend on the default EC2 inline policy so secret and S3 permissions
+  # are attached before Elastic Beanstalk bootstraps instances.
   depends_on = [
     aws_iam_instance_profile.ec2,
+    aws_iam_role_policy.default,
     aws_iam_role_policy_attachment.service,
     aws_iam_role_policy_attachment.enhanced_health,
   ]

@@ -212,5 +212,23 @@ usage: |2-
   }
   ```
 
+  To inject secrets from AWS Secrets Manager (including top-level JSON key extraction via `:json-key`) or AWS Systems Manager Parameter Store as environment variables without storing plaintext secrets in Terraform configuration, use `env_secrets`. The module configures `aws:elasticbeanstalk:application:environmentsecrets` and grants the EC2 instance role least-privilege read access (`secretsmanager:GetSecretValue` and/or `ssm:GetParameter`) to the referenced ARNs. If any secrets are encrypted with a customer-managed KMS key, pass those key ARNs via `env_secrets_kms_key_arns`.
+
+  ```hcl
+  module "elastic_beanstalk_environment" {
+    source = "cloudposse/elastic-beanstalk-environment/aws"
+
+    env_secrets = {
+      DB_USERNAME = "arn:aws:secretsmanager:us-east-1:111122223333:secret:prod/app/db-AbCd12:username"
+      DB_PASSWORD = "arn:aws:secretsmanager:us-east-1:111122223333:secret:prod/app/db-AbCd12:password"
+      API_KEY     = "arn:aws:ssm:us-east-1:111122223333:parameter/prod/app/api-key"
+    }
+
+    env_secrets_kms_key_arns = [
+      "arn:aws:kms:us-east-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab"
+    ]
+  }
+  ```
+
 include: []
 contributors: []
