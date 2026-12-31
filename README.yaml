@@ -212,5 +212,15 @@ usage: |2-
   }
   ```
 
+  Instead of `solution_stack_name`, you can launch an environment from a custom or managed platform ARN (`platform_arn`) or a saved configuration template (`template_name`), and optionally customize the `.elasticbeanstalk.com` URL prefix via `cname_prefix`.
+
+  ```hcl
+  module "elastic_beanstalk_environment" {
+    source       = "cloudposse/elastic-beanstalk-environment/aws"
+    platform_arn = "arn:aws:elasticbeanstalk:us-east-1:111122223333:platform/my-custom-platform/1.0.0"
+    cname_prefix = "my-app-prod"
+  }
+  ```
+
 include: []
 contributors: []
