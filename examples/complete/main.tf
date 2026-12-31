@@ -66,9 +66,12 @@ module "elastic_beanstalk_environment" {
   version_label                      = var.version_label
   force_destroy                      = var.force_destroy
 
-  instance_type    = var.instance_type
-  root_volume_size = var.root_volume_size
-  root_volume_type = var.root_volume_type
+  instance_type            = var.instance_type
+  instance_types           = var.instance_types
+  supported_architectures  = var.supported_architectures
+  spot_allocation_strategy = var.spot_allocation_strategy
+  root_volume_size         = var.root_volume_size
+  root_volume_type         = var.root_volume_type
 
   autoscale_min             = var.autoscale_min
   autoscale_max             = var.autoscale_max

@@ -212,5 +212,18 @@ usage: |2-
   }
   ```
 
+  To configure multiple instance types (for example, an AWS Graviton/ARM64 Spot fleet with prioritized allocation), set `instance_types`, `supported_architectures`, and optionally `spot_allocation_strategy`. When `instance_types` is non-empty, it takes precedence over `instance_type` and preserves the specified order.
+
+  ```hcl
+  module "elastic_beanstalk_environment" {
+    source = "cloudposse/elastic-beanstalk-environment/aws"
+
+    instance_types           = ["t4g.small", "t4g.medium", "m7g.medium"]
+    supported_architectures  = ["arm64"]
+    enable_spot_instances    = true
+    spot_allocation_strategy = "capacity-optimized-prioritized"
+  }
+  ```
+
 include: []
 contributors: []

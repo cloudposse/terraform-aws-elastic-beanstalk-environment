@@ -663,8 +663,18 @@ resource "aws_elastic_beanstalk_environment" "default" {
   setting {
     namespace = "aws:ec2:instances"
     name      = "InstanceTypes"
-    value     = var.instance_type
+    value     = length(var.instance_types) > 0 ? join(",", distinct(var.instance_types)) : var.instance_type
     resource  = ""
+  }
+
+  dynamic "setting" {
+    for_each = length(var.supported_architectures) > 0 ? [join(",", distinct(var.supported_architectures))] : []
+    content {
+      namespace = "aws:ec2:instances"
+      name      = "SupportedArchitectures"
+      value     = setting.value
+      resource  = ""
+    }
   }
 
   setting {
@@ -672,6 +682,16 @@ resource "aws_elastic_beanstalk_environment" "default" {
     name      = "EnableSpot"
     value     = var.enable_spot_instances ? "true" : "false"
     resource  = ""
+  }
+
+  dynamic "setting" {
+    for_each = var.spot_allocation_strategy == null ? [] : [var.spot_allocation_strategy]
+    content {
+      namespace = "aws:ec2:instances"
+      name      = "SpotAllocationStrategy"
+      value     = setting.value
+      resource  = ""
+    }
   }
 
   setting {
