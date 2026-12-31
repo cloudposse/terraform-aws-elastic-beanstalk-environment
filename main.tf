@@ -653,6 +653,26 @@ resource "aws_elastic_beanstalk_environment" "default" {
     resource  = ""
   }
 
+  dynamic "setting" {
+    for_each = var.traffic_splitting_new_version_percent == null ? [] : [var.traffic_splitting_new_version_percent]
+    content {
+      namespace = "aws:elasticbeanstalk:trafficsplitting"
+      name      = "NewVersionPercent"
+      value     = setting.value
+      resource  = ""
+    }
+  }
+
+  dynamic "setting" {
+    for_each = var.traffic_splitting_evaluation_time == null ? [] : [var.traffic_splitting_evaluation_time]
+    content {
+      namespace = "aws:elasticbeanstalk:trafficsplitting"
+      name      = "EvaluationTime"
+      value     = setting.value
+      resource  = ""
+    }
+  }
+
   setting {
     namespace = "aws:autoscaling:updatepolicy:rollingupdate"
     name      = "MaxBatchSize"

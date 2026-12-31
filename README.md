@@ -197,6 +197,18 @@ module "elastic_beanstalk_environment" {
 }
 ```
 
+To configure canary-style traffic-splitting deployments with an Application Load Balancer, set `deployment_policy = "TrafficSplitting"` along with `traffic_splitting_new_version_percent` (`1`–`100`) and `traffic_splitting_evaluation_time` (`3`–`600` minutes).
+
+```hcl
+module "elastic_beanstalk_environment" {
+  source                                = "cloudposse/elastic-beanstalk-environment/aws"
+  loadbalancer_type                     = "application"
+  deployment_policy                     = "TrafficSplitting"
+  traffic_splitting_new_version_percent = 20
+  traffic_splitting_evaluation_time     = 10
+}
+```
+
 > [!IMPORTANT]
 > In Cloud Posse's examples, we avoid pinning modules to specific versions to prevent discrepancies between the documentation
 > and the latest released versions. However, for your own projects, we strongly advise pinning each module to the exact version
@@ -378,6 +390,8 @@ module "elastic_beanstalk_environment" {
 | <a name="input_tags"></a> [tags](#input\_tags) | Additional tags (e.g. `{'BusinessUnit': 'XYZ'}`).<br/>Neither the tag keys nor the tag values will be modified by this module. | `map(string)` | `{}` | no |
 | <a name="input_tenant"></a> [tenant](#input\_tenant) | ID element \_(Rarely used, not included by default)\_. A customer identifier, indicating who this instance of a resource is for | `string` | `null` | no |
 | <a name="input_tier"></a> [tier](#input\_tier) | Elastic Beanstalk Environment tier, 'WebServer' or 'Worker' | `string` | `"WebServer"` | no |
+| <a name="input_traffic_splitting_evaluation_time"></a> [traffic\_splitting\_evaluation\_time](#input\_traffic\_splitting\_evaluation\_time) | Time period, in minutes, that Elastic Beanstalk waits after an initial healthy deployment before shifting all incoming client traffic to the new application version during a `TrafficSplitting` deployment (`aws:elasticbeanstalk:trafficsplitting` -> `EvaluationTime`). Valid values are integers from `3` to `600` (AWS default: `5`). | `number` | `null` | no |
+| <a name="input_traffic_splitting_new_version_percent"></a> [traffic\_splitting\_new\_version\_percent](#input\_traffic\_splitting\_new\_version\_percent) | Initial percentage of incoming client traffic shifted to instances running the new application version during a `TrafficSplitting` deployment (`aws:elasticbeanstalk:trafficsplitting` -> `NewVersionPercent`). Valid values are integers from `1` to `100` (AWS default: `10`). | `number` | `null` | no |
 | <a name="input_update_level"></a> [update\_level](#input\_update\_level) | The highest level of update to apply with managed platform updates | `string` | `"minor"` | no |
 | <a name="input_updating_max_batch"></a> [updating\_max\_batch](#input\_updating\_max\_batch) | Maximum number of instances to update at once | `number` | `1` | no |
 | <a name="input_updating_min_in_service"></a> [updating\_min\_in\_service](#input\_updating\_min\_in\_service) | Minimum number of instances in service during update | `number` | `1` | no |

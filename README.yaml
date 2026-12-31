@@ -212,5 +212,17 @@ usage: |2-
   }
   ```
 
+  To configure canary-style traffic-splitting deployments with an Application Load Balancer, set `deployment_policy = "TrafficSplitting"` along with `traffic_splitting_new_version_percent` (`1`–`100`) and `traffic_splitting_evaluation_time` (`3`–`600` minutes).
+
+  ```hcl
+  module "elastic_beanstalk_environment" {
+    source                                = "cloudposse/elastic-beanstalk-environment/aws"
+    loadbalancer_type                     = "application"
+    deployment_policy                     = "TrafficSplitting"
+    traffic_splitting_new_version_percent = 20
+    traffic_splitting_evaluation_time     = 10
+  }
+  ```
+
 include: []
 contributors: []

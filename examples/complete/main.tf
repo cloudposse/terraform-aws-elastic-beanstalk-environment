@@ -98,10 +98,13 @@ module "elastic_beanstalk_environment" {
     }
   ]
 
-  rolling_update_enabled  = var.rolling_update_enabled
-  rolling_update_type     = var.rolling_update_type
-  updating_min_in_service = var.updating_min_in_service
-  updating_max_batch      = var.updating_max_batch
+  rolling_update_enabled                = var.rolling_update_enabled
+  rolling_update_type                   = var.rolling_update_type
+  deployment_policy                     = var.deployment_policy
+  traffic_splitting_new_version_percent = var.traffic_splitting_new_version_percent
+  traffic_splitting_evaluation_time     = var.traffic_splitting_evaluation_time
+  updating_min_in_service               = var.updating_min_in_service
+  updating_max_batch                    = var.updating_max_batch
 
   healthcheck_url  = var.healthcheck_url
   application_port = var.application_port
