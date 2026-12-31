@@ -87,6 +87,23 @@ variable "tier" {
   description = "Elastic Beanstalk Environment tier, e.g. 'WebServer' or 'Worker'"
 }
 
+variable "worker_sqsd" {
+  type = object({
+    worker_queue_url         = optional(string)
+    http_path                = optional(string)
+    mime_type                = optional(string)
+    http_connections         = optional(number)
+    connect_timeout          = optional(number)
+    inactivity_timeout       = optional(number)
+    visibility_timeout       = optional(number)
+    error_visibility_timeout = optional(number)
+    retention_period         = optional(number)
+    max_retries              = optional(number)
+  })
+  default     = null
+  description = "Configuration for the Amazon SQS daemon (`aws:elasticbeanstalk:sqsd`) in a `Worker` tier environment."
+}
+
 variable "version_label" {
   type        = string
   description = "Elastic Beanstalk Application version to deploy"

@@ -493,6 +493,22 @@ locals {
 
   # If the tier is "WebServer" add the elb_settings, otherwise exclude them
   elb_settings_final = var.tier == "WebServer" ? concat(local.elb_settings_nlb, local.elb_settings_alb, local.elb_settings_shared_alb, local.elb_setting_classic) : []
+
+  # Worker-tier SQS daemon settings (aws:elasticbeanstalk:sqsd)
+  sqsd_settings = var.tier == "Worker" && var.worker_sqsd != null ? {
+    for k, v in {
+      WorkerQueueURL         = var.worker_sqsd.worker_queue_url
+      HttpPath               = var.worker_sqsd.http_path
+      MimeType               = var.worker_sqsd.mime_type
+      HttpConnections        = var.worker_sqsd.http_connections
+      ConnectTimeout         = var.worker_sqsd.connect_timeout
+      InactivityTimeout      = var.worker_sqsd.inactivity_timeout
+      VisibilityTimeout      = var.worker_sqsd.visibility_timeout
+      ErrorVisibilityTimeout = var.worker_sqsd.error_visibility_timeout
+      RetentionPeriod        = var.worker_sqsd.retention_period
+      MaxRetries             = var.worker_sqsd.max_retries
+    } : k => tostring(v) if v != null
+  } : {}
 }
 
 #
@@ -517,6 +533,16 @@ resource "aws_elastic_beanstalk_environment" "default" {
       namespace = setting.value["namespace"]
       name      = setting.value["name"]
       value     = setting.value["value"]
+      resource  = ""
+    }
+  }
+
+  dynamic "setting" {
+    for_each = local.sqsd_settings
+    content {
+      namespace = "aws:elasticbeanstalk:sqsd"
+      name      = setting.key
+      value     = setting.value
       resource  = ""
     }
   }
@@ -1008,6 +1034,13 @@ resource "aws_elastic_beanstalk_environment" "default" {
     aws_iam_role_policy_attachment.service,
     aws_iam_role_policy_attachment.enhanced_health,
   ]
+
+  lifecycle {
+    precondition {
+      condition     = var.worker_sqsd == null || var.tier == "Worker"
+      error_message = "worker_sqsd can only be configured when tier is \"Worker\"."
+    }
+  }
 }
 
 resource "random_string" "elb_logs_suffix" {
