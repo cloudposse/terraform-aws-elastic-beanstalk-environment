@@ -118,3 +118,44 @@ run "no_security_groups_emits_no_empty_setting" {
     error_message = "Launch configuration SecurityGroups should not be emitted when empty"
   }
 }
+
+run "minimal_nlb_and_worker_emit_no_empty_settings" {
+  command = apply
+
+  variables {
+    loadbalancer_type = "network"
+    name              = null
+  }
+
+  assert {
+    condition = length([
+      for s in aws_elastic_beanstalk_environment.default[0].setting : s
+      if s.value == ""
+    ]) == 0
+    error_message = "No setting block should have an empty string value for NLB or empty module name"
+  }
+
+  assert {
+    condition = length([
+      for s in aws_elastic_beanstalk_environment.default[0].setting : s
+      if s.namespace == "aws:elasticbeanstalk:application:environment" && s.name == "BASE_HOST"
+    ]) == 0
+    error_message = "BASE_HOST should not be emitted when module.this.name is empty"
+  }
+}
+
+run "worker_tier_emits_no_empty_settings" {
+  command = apply
+
+  variables {
+    tier = "Worker"
+  }
+
+  assert {
+    condition = length([
+      for s in aws_elastic_beanstalk_environment.default[0].setting : s
+      if s.value == ""
+    ]) == 0
+    error_message = "No setting block should have an empty string value for Worker tier"
+  }
+}

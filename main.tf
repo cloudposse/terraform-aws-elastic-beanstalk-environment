@@ -427,7 +427,7 @@ locals {
         value     = var.loadbalancer_certificate_arn
       }
     ] : [],
-    var.loadbalancer_type == "application" && var.loadbalancer_ssl_policy != "" ? [
+    var.loadbalancer_ssl_policy != "" ? [
       {
         namespace = "aws:elbv2:listener:443"
         name      = "SSLPolicy"
@@ -611,11 +611,14 @@ resource "aws_elastic_beanstalk_environment" "default" {
     resource  = ""
   }
 
-  setting {
-    namespace = "aws:elasticbeanstalk:application:environment"
-    name      = "BASE_HOST"
-    value     = module.this.name
-    resource  = ""
+  dynamic "setting" {
+    for_each = module.this.name != "" ? [module.this.name] : []
+    content {
+      namespace = "aws:elasticbeanstalk:application:environment"
+      name      = "BASE_HOST"
+      value     = setting.value
+      resource  = ""
+    }
   }
 
   setting {
