@@ -74,7 +74,26 @@ variable "autoscale_max" {
 
 variable "solution_stack_name" {
   type        = string
+  default     = null
   description = "Elastic Beanstalk stack, e.g. Docker, Go, Node, Java, IIS. For more info, see https://docs.aws.amazon.com/elasticbeanstalk/latest/platforms/platforms-supported.html"
+}
+
+variable "platform_arn" {
+  type        = string
+  default     = null
+  description = "ARN of a custom or managed AWS Elastic Beanstalk platform version. Mutually exclusive with `solution_stack_name` and `template_name`."
+}
+
+variable "template_name" {
+  type        = string
+  default     = null
+  description = "Name of an AWS Elastic Beanstalk saved configuration template. Mutually exclusive with `solution_stack_name` and `platform_arn`."
+}
+
+variable "cname_prefix" {
+  type        = string
+  default     = null
+  description = "Prefix to use for the fully qualified DNS name of the Elastic Beanstalk environment."
 }
 
 variable "wait_for_ready_timeout" {

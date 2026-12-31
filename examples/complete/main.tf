@@ -109,6 +109,9 @@ module "elastic_beanstalk_environment" {
   # https://docs.aws.amazon.com/elasticbeanstalk/latest/platforms/platforms-supported.html
   # https://docs.aws.amazon.com/elasticbeanstalk/latest/platforms/platforms-supported.html#platforms-supported.docker
   solution_stack_name = var.solution_stack_name
+  platform_arn        = var.platform_arn
+  template_name       = var.template_name
+  cname_prefix        = var.cname_prefix
 
   additional_settings = var.additional_settings
   env_vars            = var.env_vars

@@ -506,7 +506,10 @@ resource "aws_elastic_beanstalk_environment" "default" {
   application            = var.elastic_beanstalk_application_name
   description            = var.description
   tier                   = var.tier
-  solution_stack_name    = var.solution_stack_name
+  cname_prefix           = var.cname_prefix
+  platform_arn           = var.platform_arn
+  solution_stack_name    = var.solution_stack_name != "" ? var.solution_stack_name : null
+  template_name          = var.template_name
   wait_for_ready_timeout = var.wait_for_ready_timeout
   version_label          = var.version_label
   tags                   = local.tags
@@ -1008,6 +1011,13 @@ resource "aws_elastic_beanstalk_environment" "default" {
     aws_iam_role_policy_attachment.service,
     aws_iam_role_policy_attachment.enhanced_health,
   ]
+
+  lifecycle {
+    precondition {
+      condition     = length(compact([var.solution_stack_name, var.platform_arn, var.template_name])) == 1
+      error_message = "Exactly one of solution_stack_name, platform_arn, or template_name must be specified."
+    }
+  }
 }
 
 resource "random_string" "elb_logs_suffix" {
