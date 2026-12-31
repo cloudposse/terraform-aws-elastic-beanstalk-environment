@@ -197,6 +197,18 @@ module "elastic_beanstalk_environment" {
 }
 ```
 
+To enable the AWS X-Ray daemon on environment instances or subscribe to Elastic Beanstalk SNS event notifications, set `xray_enabled` and/or the `notification_*` inputs:
+
+```hcl
+module "elastic_beanstalk_environment" {
+  source                 = "cloudposse/elastic-beanstalk-environment/aws"
+  xray_enabled           = true
+  notification_endpoint  = "alerts@example.com"
+  notification_protocol  = "email"
+  notification_topic_arn = "arn:aws:sns:us-east-1:111122223333:eb-alerts"
+}
+```
+
 > [!IMPORTANT]
 > In Cloud Posse's examples, we avoid pinning modules to specific versions to prevent discrepancies between the documentation
 > and the latest released versions. However, for your own projects, we strongly advise pinning each module to the exact version
@@ -347,6 +359,10 @@ module "elastic_beanstalk_environment" {
 | <a name="input_managed_actions_enabled"></a> [managed\_actions\_enabled](#input\_managed\_actions\_enabled) | Enable managed platform updates. When you set this to true, you must also specify a `PreferredStartTime` and `UpdateLevel` | `bool` | `true` | no |
 | <a name="input_name"></a> [name](#input\_name) | ID element. Usually the component or solution name, e.g. 'app' or 'jenkins'.<br/>This is the only ID element not also included as a `tag`.<br/>The "name" tag is set to the full `id` string. There is no tag with the value of the `name` input. | `string` | `null` | no |
 | <a name="input_namespace"></a> [namespace](#input\_namespace) | ID element. Usually an abbreviation of your organization name, e.g. 'eg' or 'cp', to help ensure generated IDs are globally unique | `string` | `null` | no |
+| <a name="input_notification_endpoint"></a> [notification\_endpoint](#input\_notification\_endpoint) | Endpoint where Elastic Beanstalk sends event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Endpoint`), such as an email address or URL. | `string` | `null` | no |
+| <a name="input_notification_protocol"></a> [notification\_protocol](#input\_notification\_protocol) | Protocol used to send notifications to `notification_endpoint` (`aws:elasticbeanstalk:sns:topics` -> `Notification Protocol`). Valid values are `http`, `https`, `email`, `email-json`, and `sqs` (AWS default: `email`). | `string` | `null` | no |
+| <a name="input_notification_topic_arn"></a> [notification\_topic\_arn](#input\_notification\_topic\_arn) | Amazon Resource Name (ARN) of an existing SNS topic for Elastic Beanstalk event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Topic ARN`). Topics attached by ARN are not deleted when the environment is terminated. Mutually exclusive with `notification_topic_name`. | `string` | `null` | no |
+| <a name="input_notification_topic_name"></a> [notification\_topic\_name](#input\_notification\_topic\_name) | Name of the SNS topic for Elastic Beanstalk event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Topic Name`). Elastic Beanstalk creates and manages the topic (and may delete it on termination). Mutually exclusive with `notification_topic_arn`. | `string` | `null` | no |
 | <a name="input_prefer_legacy_service_policy"></a> [prefer\_legacy\_service\_policy](#input\_prefer\_legacy\_service\_policy) | Whether to use AWSElasticBeanstalkService (deprecated) or AWSElasticBeanstalkManagedUpdatesCustomerRolePolicy policy | `bool` | `true` | no |
 | <a name="input_prefer_legacy_ssm_policy"></a> [prefer\_legacy\_ssm\_policy](#input\_prefer\_legacy\_ssm\_policy) | Whether to use AmazonEC2RoleforSSM (will soon be deprecated) or AmazonSSMManagedInstanceCore policy | `bool` | `false` | no |
 | <a name="input_preferred_start_time"></a> [preferred\_start\_time](#input\_preferred\_start\_time) | Configure a maintenance window for managed actions in UTC | `string` | `"Sun:10:00"` | no |
@@ -384,6 +400,7 @@ module "elastic_beanstalk_environment" {
 | <a name="input_version_label"></a> [version\_label](#input\_version\_label) | Elastic Beanstalk Application version to deploy | `string` | `""` | no |
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | ID of the VPC in which to provision the AWS resources | `string` | n/a | yes |
 | <a name="input_wait_for_ready_timeout"></a> [wait\_for\_ready\_timeout](#input\_wait\_for\_ready\_timeout) | The maximum duration to wait for the Elastic Beanstalk Environment to be in a ready state before timing out | `string` | `"20m"` | no |
+| <a name="input_xray_enabled"></a> [xray\_enabled](#input\_xray\_enabled) | Set to `true` to run the AWS X-Ray daemon on the instances in your environment (`aws:elasticbeanstalk:xray` -> `XRayEnabled`). When `null` (default), the setting is omitted. | `bool` | `null` | no |
 
 ## Outputs
 

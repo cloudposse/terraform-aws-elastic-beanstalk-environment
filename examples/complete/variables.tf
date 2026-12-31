@@ -218,3 +218,33 @@ variable "enable_loadbalancer_logs" {
   type        = bool
   description = "Whether to enable Load Balancer Logging to the S3 bucket."
 }
+
+variable "xray_enabled" {
+  type        = bool
+  default     = null
+  description = "Set to `true` to run the AWS X-Ray daemon on the instances in your environment."
+}
+
+variable "notification_endpoint" {
+  type        = string
+  default     = null
+  description = "Endpoint where Elastic Beanstalk sends event notifications."
+}
+
+variable "notification_protocol" {
+  type        = string
+  default     = null
+  description = "Protocol used to send notifications (`http`, `https`, `email`, `email-json`, or `sqs`)."
+}
+
+variable "notification_topic_arn" {
+  type        = string
+  default     = null
+  description = "ARN of an existing SNS topic for Elastic Beanstalk event notifications."
+}
+
+variable "notification_topic_name" {
+  type        = string
+  default     = null
+  description = "Name of the SNS topic for Elastic Beanstalk event notifications."
+}

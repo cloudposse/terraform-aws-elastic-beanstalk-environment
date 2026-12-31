@@ -245,6 +245,56 @@ variable "health_streaming_retention_in_days" {
   description = "The number of days to keep the archived health data before it expires."
 }
 
+variable "xray_enabled" {
+  type        = bool
+  default     = null
+  description = "Set to `true` to run the AWS X-Ray daemon on the instances in your environment (`aws:elasticbeanstalk:xray` -> `XRayEnabled`). When `null` (default), the setting is omitted."
+}
+
+variable "notification_endpoint" {
+  type        = string
+  default     = null
+  description = "Endpoint where Elastic Beanstalk sends event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Endpoint`), such as an email address or URL."
+
+  validation {
+    condition     = var.notification_endpoint == null || trimspace(var.notification_endpoint) != ""
+    error_message = "notification_endpoint must be a non-empty string when specified."
+  }
+}
+
+variable "notification_protocol" {
+  type        = string
+  default     = null
+  description = "Protocol used to send notifications to `notification_endpoint` (`aws:elasticbeanstalk:sns:topics` -> `Notification Protocol`). Valid values are `http`, `https`, `email`, `email-json`, and `sqs` (AWS default: `email`)."
+
+  validation {
+    condition     = var.notification_protocol == null || contains(["http", "https", "email", "email-json", "sqs"], var.notification_protocol)
+    error_message = "notification_protocol must be one of \"http\", \"https\", \"email\", \"email-json\", or \"sqs\"."
+  }
+}
+
+variable "notification_topic_arn" {
+  type        = string
+  default     = null
+  description = "Amazon Resource Name (ARN) of an existing SNS topic for Elastic Beanstalk event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Topic ARN`). Topics attached by ARN are not deleted when the environment is terminated. Mutually exclusive with `notification_topic_name`."
+
+  validation {
+    condition     = var.notification_topic_arn == null || can(regex("^arn:aws[a-z-]*:sns:[a-z0-9-]+:[0-9]{12}:[^:\\s]+$", var.notification_topic_arn))
+    error_message = "notification_topic_arn must be a valid AWS SNS topic ARN."
+  }
+}
+
+variable "notification_topic_name" {
+  type        = string
+  default     = null
+  description = "Name of the SNS topic for Elastic Beanstalk event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Topic Name`). Elastic Beanstalk creates and manages the topic (and may delete it on termination). Mutually exclusive with `notification_topic_arn`."
+
+  validation {
+    condition     = var.notification_topic_name == null || can(regex("^[a-zA-Z0-9_-]{1,256}$", var.notification_topic_name))
+    error_message = "notification_topic_name must be 1 to 256 alphanumeric characters, hyphens, or underscores."
+  }
+}
+
 variable "healthcheck_url" {
   type        = string
   default     = "/"
