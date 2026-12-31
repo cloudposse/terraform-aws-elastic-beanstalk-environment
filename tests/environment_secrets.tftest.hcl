@@ -207,6 +207,33 @@ run "non_standard_partitions" {
   }
 }
 
+run "kms_key_arns_ignored_when_env_secrets_empty" {
+  command = plan
+
+  variables {
+    env_secrets = {}
+    env_secrets_kms_key_arns = [
+      "arn:aws:kms:us-east-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+    ]
+  }
+
+  assert {
+    condition = !contains(
+      [for st in data.aws_iam_policy_document.default[0].statement : st.sid],
+      "AllowEnvSecretsKmsDecrypt"
+    )
+    error_message = "AllowEnvSecretsKmsDecrypt IAM statement should not be added when env_secrets is empty"
+  }
+}
+
+run "unknown_secret_arn_plans_cleanly" {
+  command = plan
+
+  module {
+    source = "./tests/fixtures/unknown_env_secrets"
+  }
+}
+
 run "disabled_module_with_env_secrets" {
   command = plan
 
@@ -251,6 +278,42 @@ run "reject_trailing_colon_secret_arn" {
   variables {
     env_secrets = {
       DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:111122223333:secret:prod/db-AbCd12:"
+    }
+  }
+
+  expect_failures = [var.env_secrets]
+}
+
+run "reject_double_colon_secret_arn" {
+  command = plan
+
+  variables {
+    env_secrets = {
+      DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:111122223333:secret:prod/db-AbCd12::"
+    }
+  }
+
+  expect_failures = [var.env_secrets]
+}
+
+run "reject_triple_colon_secret_arn" {
+  command = plan
+
+  variables {
+    env_secrets = {
+      DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:111122223333:secret:prod/db-AbCd12:::"
+    }
+  }
+
+  expect_failures = [var.env_secrets]
+}
+
+run "reject_whitespace_only_json_key" {
+  command = plan
+
+  variables {
+    env_secrets = {
+      DB_PASSWORD = "arn:aws:secretsmanager:us-east-2:111122223333:secret:prod/db-AbCd12:   "
     }
   }
 

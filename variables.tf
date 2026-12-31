@@ -444,7 +444,7 @@ variable "env_secrets" {
 
   validation {
     condition = alltrue([
-      for v in values(var.env_secrets) : can(regex("^arn:aws[a-z-]*:(secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[^:\\s]+(:[^:]+|:[^:]*:[^:\\s]*(:[^:\\s]*)?)?|ssm:[a-z0-9-]+:[0-9]{12}:parameter/[^:\\s]+)$", v))
+      for v in values(var.env_secrets) : can(regex("^arn:aws[a-z-]*:(secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[^:\\s]+(:[^:\\s]([^:]*[^:\\s])?)?|ssm:[a-z0-9-]+:[0-9]{12}:parameter/[^:\\s]+)$", v))
     ])
     error_message = "Each env_secrets value must be a valid AWS Secrets Manager secret ARN (optionally with a :json-key suffix) or an AWS Systems Manager Parameter Store parameter ARN."
   }

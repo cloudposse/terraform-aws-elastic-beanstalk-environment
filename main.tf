@@ -243,6 +243,8 @@ data "aws_iam_policy_document" "default" {
     effect = "Allow"
   }
 
+  # Keep Secrets Manager and SSM permissions in a single statement gated only on
+  # length(var.env_secrets) so for_each stays known when secret ARNs are unknown at plan time.
   dynamic "statement" {
     for_each = length(var.env_secrets) > 0 ? [1] : []
 
