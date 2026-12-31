@@ -212,5 +212,15 @@ usage: |2-
   }
   ```
 
+  To enable IPv6 alongside IPv4 on a dedicated Application Load Balancer or Network Load Balancer (requires IPv6 CIDR blocks on your VPC and all subnets), set `loadbalancer_ip_address_type = "dualstack"`.
+
+  ```hcl
+  module "elastic_beanstalk_environment" {
+    source                       = "cloudposse/elastic-beanstalk-environment/aws"
+    loadbalancer_type            = "application"
+    loadbalancer_ip_address_type = "dualstack"
+  }
+  ```
+
 include: []
 contributors: []

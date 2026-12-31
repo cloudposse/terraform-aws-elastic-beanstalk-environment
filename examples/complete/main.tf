@@ -61,6 +61,7 @@ module "elastic_beanstalk_environment" {
   elastic_beanstalk_application_name = module.elastic_beanstalk_application.elastic_beanstalk_application_name
   environment_type                   = var.environment_type
   loadbalancer_type                  = var.loadbalancer_type
+  loadbalancer_ip_address_type       = var.loadbalancer_ip_address_type
   elb_scheme                         = var.elb_scheme
   tier                               = var.tier
   version_label                      = var.version_label
