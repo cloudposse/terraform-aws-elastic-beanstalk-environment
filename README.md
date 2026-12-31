@@ -197,6 +197,24 @@ module "elastic_beanstalk_environment" {
 }
 ```
 
+To inject secrets from AWS Secrets Manager (including top-level JSON key extraction via `:json-key`) or AWS Systems Manager Parameter Store as environment variables without storing plaintext secrets in Terraform configuration, use `env_secrets`. The module configures `aws:elasticbeanstalk:application:environmentsecrets` and grants the EC2 instance role least-privilege read access (`secretsmanager:GetSecretValue` and/or `ssm:GetParameter`) to the referenced ARNs. If any secrets are encrypted with a customer-managed KMS key, pass those key ARNs via `env_secrets_kms_key_arns`.
+
+```hcl
+module "elastic_beanstalk_environment" {
+  source = "cloudposse/elastic-beanstalk-environment/aws"
+
+  env_secrets = {
+    DB_USERNAME = "arn:aws:secretsmanager:us-east-1:111122223333:secret:prod/app/db-AbCd12:username"
+    DB_PASSWORD = "arn:aws:secretsmanager:us-east-1:111122223333:secret:prod/app/db-AbCd12:password"
+    API_KEY     = "arn:aws:ssm:us-east-1:111122223333:parameter/prod/app/api-key"
+  }
+
+  env_secrets_kms_key_arns = [
+    "arn:aws:kms:us-east-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab"
+  ]
+}
+```
+
 > [!IMPORTANT]
 > In Cloud Posse's examples, we avoid pinning modules to specific versions to prevent discrepancies between the documentation
 > and the latest released versions. However, for your own projects, we strongly advise pinning each module to the exact version
@@ -304,6 +322,8 @@ module "elastic_beanstalk_environment" {
 | <a name="input_enable_stream_logs"></a> [enable\_stream\_logs](#input\_enable\_stream\_logs) | Whether to create groups in CloudWatch Logs for proxy and deployment logs, and stream logs from each instance in your environment | `bool` | `false` | no |
 | <a name="input_enabled"></a> [enabled](#input\_enabled) | Set to false to prevent the module from creating any resources | `bool` | `null` | no |
 | <a name="input_enhanced_reporting_enabled"></a> [enhanced\_reporting\_enabled](#input\_enhanced\_reporting\_enabled) | Whether to enable "enhanced" health reporting for this environment.  If false, "basic" reporting is used.  When you set this to false, you must also set `enable_managed_actions` to false | `bool` | `true` | no |
+| <a name="input_env_secrets"></a> [env\_secrets](#input\_env\_secrets) | Map of environment variable names to AWS Secrets Manager secret ARNs (optionally with a `:json-key` suffix) or AWS Systems Manager Parameter Store parameter ARNs to be fetched during instance bootstrapping (`aws:elasticbeanstalk:application:environmentsecrets`). Supported on Elastic Beanstalk platform versions released on or after March 26, 2025 (JSON key extraction on or after January 13, 2026). | `map(string)` | `{}` | no |
+| <a name="input_env_secrets_kms_key_arns"></a> [env\_secrets\_kms\_key\_arns](#input\_env\_secrets\_kms\_key\_arns) | List of customer-managed AWS KMS key ARNs used to encrypt secrets or parameters referenced in `env_secrets`. When non-empty alongside `env_secrets`, grants `kms:Decrypt` on these keys to the EC2 instance role. | `list(string)` | `[]` | no |
 | <a name="input_env_vars"></a> [env\_vars](#input\_env\_vars) | Map of custom ENV variables to be provided to the application running on Elastic Beanstalk, e.g. env\_vars = { DB\_USER = 'admin' DB\_PASS = 'xxxxxx' } | `map(string)` | `{}` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | ID element. Usually used for region e.g. 'uw2', 'us-west-2', OR role 'prod', 'staging', 'dev', 'UAT' | `string` | `null` | no |
 | <a name="input_environment_type"></a> [environment\_type](#input\_environment\_type) | Environment type, e.g. 'LoadBalanced' or 'SingleInstance'.  If setting to 'SingleInstance', `rolling_update_type` must be set to 'Time', `updating_min_in_service` must be set to 0, and `loadbalancer_subnets` will be unused (it applies to the ELB, which does not exist in SingleInstance environments) | `string` | `"LoadBalanced"` | no |

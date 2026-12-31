@@ -110,8 +110,10 @@ module "elastic_beanstalk_environment" {
   # https://docs.aws.amazon.com/elasticbeanstalk/latest/platforms/platforms-supported.html#platforms-supported.docker
   solution_stack_name = var.solution_stack_name
 
-  additional_settings = var.additional_settings
-  env_vars            = var.env_vars
+  additional_settings      = var.additional_settings
+  env_vars                 = var.env_vars
+  env_secrets              = var.env_secrets
+  env_secrets_kms_key_arns = var.env_secrets_kms_key_arns
 
   extended_ec2_policy_document = data.aws_iam_policy_document.minimal_s3_permissions.json
   prefer_legacy_ssm_policy     = false

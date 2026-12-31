@@ -436,6 +436,34 @@ variable "env_vars" {
   description = "Map of custom ENV variables to be provided to the application running on Elastic Beanstalk, e.g. env_vars = { DB_USER = 'admin' DB_PASS = 'xxxxxx' }"
 }
 
+variable "env_secrets" {
+  type        = map(string)
+  default     = {}
+  nullable    = false
+  description = "Map of environment variable names to AWS Secrets Manager secret ARNs (optionally with a `:json-key` suffix) or AWS Systems Manager Parameter Store parameter ARNs to be fetched during instance bootstrapping (`aws:elasticbeanstalk:application:environmentsecrets`). Supported on Elastic Beanstalk platform versions released on or after March 26, 2025 (JSON key extraction on or after January 13, 2026)."
+
+  validation {
+    condition = alltrue([
+      for v in values(var.env_secrets) : can(regex("^arn:aws[a-z-]*:(secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[^:\\s]+(:[^:\\s]([^:]*[^:\\s])?)?|ssm:[a-z0-9-]+:[0-9]{12}:parameter/[^:\\s]+)$", v))
+    ])
+    error_message = "Each env_secrets value must be a valid AWS Secrets Manager secret ARN (optionally with a :json-key suffix) or an AWS Systems Manager Parameter Store parameter ARN."
+  }
+}
+
+variable "env_secrets_kms_key_arns" {
+  type        = list(string)
+  default     = []
+  nullable    = false
+  description = "List of customer-managed AWS KMS key ARNs used to encrypt secrets or parameters referenced in `env_secrets`. When non-empty alongside `env_secrets`, grants `kms:Decrypt` on these keys to the EC2 instance role."
+
+  validation {
+    condition = alltrue([
+      for arn in var.env_secrets_kms_key_arns : can(regex("^arn:aws[a-z-]*:kms:[a-z0-9-]+:[0-9]{12}:key/[^\\s]+$", arn))
+    ])
+    error_message = "Each entry in env_secrets_kms_key_arns must be a valid AWS KMS key ARN (e.g. arn:aws:kms:us-east-1:123456789012:key/...)."
+  }
+}
+
 variable "alb_zone_id" {
   type        = map(string)
   default     = {}
