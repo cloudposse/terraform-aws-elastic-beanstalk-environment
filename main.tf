@@ -266,6 +266,7 @@ locals {
   tags = { for t in keys(module.this.tags) : t => module.this.tags[t] if t != "Name" && t != "Namespace" }
 
   loadbalancer_certificate_arns = length(var.loadbalancer_certificate_arns) > 0 ? distinct(var.loadbalancer_certificate_arns) : (var.loadbalancer_certificate_arn != "" ? [var.loadbalancer_certificate_arn] : [])
+  has_loadbalancer_certificates = length(var.loadbalancer_certificate_arns) > 0 || var.loadbalancer_certificate_arn != ""
 
   classic_elb_settings = [
     {
@@ -297,7 +298,7 @@ locals {
     {
       namespace = "aws:elb:listener"
       name      = "ListenerEnabled"
-      value     = var.http_listener_enabled || length(local.loadbalancer_certificate_arns) == 0 ? "true" : "false"
+      value     = var.http_listener_enabled || !local.has_loadbalancer_certificates ? "true" : "false"
     },
     {
       namespace = "aws:elb:listener:443"
@@ -317,7 +318,7 @@ locals {
     {
       namespace = "aws:elb:listener:443"
       name      = "ListenerEnabled"
-      value     = length(local.loadbalancer_certificate_arns) == 0 ? "false" : "true"
+      value     = local.has_loadbalancer_certificates ? "true" : "false"
     },
     {
       namespace = "aws:elb:listener:${var.ssh_listener_port}"
@@ -371,7 +372,7 @@ locals {
     {
       namespace = "aws:elbv2:listener:default"
       name      = "ListenerEnabled"
-      value     = var.http_listener_enabled || length(local.loadbalancer_certificate_arns) == 0 ? "true" : "false"
+      value     = var.http_listener_enabled || !local.has_loadbalancer_certificates ? "true" : "false"
     },
     {
       namespace = "aws:elbv2:loadbalancer"
@@ -381,7 +382,7 @@ locals {
     {
       namespace = "aws:elbv2:listener:443"
       name      = "ListenerEnabled"
-      value     = length(local.loadbalancer_certificate_arns) == 0 ? "false" : "true"
+      value     = local.has_loadbalancer_certificates ? "true" : "false"
     },
     {
       namespace = "aws:elbv2:listener:443"

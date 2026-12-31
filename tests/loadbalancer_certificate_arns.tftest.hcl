@@ -112,6 +112,24 @@ run "reject_multiple_certs_on_classic_lb" {
   expect_failures = [aws_elastic_beanstalk_environment.default]
 }
 
+run "iam_server_certificate_arn" {
+  command = plan
+
+  variables {
+    loadbalancer_certificate_arns = [
+      "arn:aws:iam::111122223333:server-certificate/my-server-cert",
+    ]
+  }
+
+  assert {
+    condition = one([
+      for s in aws_elastic_beanstalk_environment.default[0].setting : s.value
+      if s.namespace == "aws:elbv2:listener:443" && s.name == "SSLCertificateArns"
+    ]) == "arn:aws:iam::111122223333:server-certificate/my-server-cert"
+    error_message = "IAM server certificate ARNs should be accepted"
+  }
+}
+
 run "reject_invalid_certificate_arn" {
   command = plan
 
