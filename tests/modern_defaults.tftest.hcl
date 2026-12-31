@@ -85,6 +85,22 @@ run "legacy_overrides_remain_supported" {
   }
 
   assert {
+    condition = one([
+      for s in aws_elastic_beanstalk_environment.default[0].setting : s.value
+      if s.namespace == "aws:ec2:instances" && s.name == "InstanceTypes"
+    ]) == "t2.micro"
+    error_message = "Explicit instance_type = t2.micro override should still work"
+  }
+
+  assert {
+    condition = one([
+      for s in aws_elastic_beanstalk_environment.default[0].setting : s.value
+      if s.namespace == "aws:autoscaling:launchconfiguration" && s.name == "RootVolumeType"
+    ]) == "gp2"
+    error_message = "Explicit root_volume_type = gp2 override should still work"
+  }
+
+  assert {
     condition     = aws_iam_role_policy_attachment.service[0].policy_arn == "arn:aws:iam::aws:policy/service-role/AWSElasticBeanstalkService"
     error_message = "Explicit prefer_legacy_service_policy = true override should still attach AWSElasticBeanstalkService"
   }

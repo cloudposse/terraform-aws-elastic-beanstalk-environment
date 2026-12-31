@@ -63,6 +63,10 @@ If you're interested, reach out to us via the `#terraform` channel in [the Sweet
 
 For a complete example, see [examples/complete](examples/complete)
 
+**Breaking change:** Default values have been modernized for `loadbalancer_type` (`"classic"` -> `"application"`), `instance_type` (`"t2.micro"` -> `"t3.micro"`), `root_volume_type` (`"gp2"` -> `"gp3"`), and `prefer_legacy_service_policy` (`true` -> `false`, selecting `AWSElasticBeanstalkManagedUpdatesCustomerRolePolicy` instead of deprecated `AWSElasticBeanstalkService`).
+Changing `loadbalancer_type` from `"classic"` to `"application"` forces replacement of existing Elastic Beanstalk environments and enables ALB S3 access logging when `enable_loadbalancer_logs` is `true` (the default); changing `root_volume_type` to `"gp3"` may also migrate legacy launch configurations to EC2 launch templates.
+Pin `loadbalancer_type = "classic"`, `instance_type = "t2.micro"`, `root_volume_type = "gp2"`, and `prefer_legacy_service_policy = true` before upgrading to retain the previous behavior.
+
 **Breaking change:** `prefer_legacy_ssm_policy` now defaults to `false`, selecting `AmazonSSMManagedInstanceCore` instead of `AmazonEC2RoleforSSM`.
 Grant any additional permissions previously supplied by the legacy SSM policy explicitly through `extended_ec2_policy_document`, or set `prefer_legacy_ssm_policy = true` to retain the legacy policy.
 
