@@ -255,6 +255,11 @@ variable "notification_endpoint" {
   type        = string
   default     = null
   description = "Endpoint where Elastic Beanstalk sends event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Endpoint`), such as an email address or URL."
+
+  validation {
+    condition     = var.notification_endpoint == null || trimspace(var.notification_endpoint) != ""
+    error_message = "notification_endpoint must be a non-empty string when specified."
+  }
 }
 
 variable "notification_protocol" {
@@ -271,7 +276,7 @@ variable "notification_protocol" {
 variable "notification_topic_arn" {
   type        = string
   default     = null
-  description = "Amazon Resource Name (ARN) of an existing SNS topic for Elastic Beanstalk event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Topic ARN`)."
+  description = "Amazon Resource Name (ARN) of an existing SNS topic for Elastic Beanstalk event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Topic ARN`). Topics attached by ARN are not deleted when the environment is terminated. Mutually exclusive with `notification_topic_name`."
 
   validation {
     condition     = var.notification_topic_arn == null || can(regex("^arn:aws[a-z-]*:sns:[a-z0-9-]+:[0-9]{12}:[^:\\s]+$", var.notification_topic_arn))
@@ -282,11 +287,11 @@ variable "notification_topic_arn" {
 variable "notification_topic_name" {
   type        = string
   default     = null
-  description = "Name of the SNS topic for Elastic Beanstalk event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Topic Name`)."
+  description = "Name of the SNS topic for Elastic Beanstalk event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Topic Name`). Elastic Beanstalk creates and manages the topic (and may delete it on termination). Mutually exclusive with `notification_topic_arn`."
 
   validation {
-    condition     = var.notification_topic_name == null || (length(var.notification_topic_name) >= 1 && length(var.notification_topic_name) <= 256)
-    error_message = "notification_topic_name must be between 1 and 256 characters."
+    condition     = var.notification_topic_name == null || can(regex("^[a-zA-Z0-9_-]{1,256}$", var.notification_topic_name))
+    error_message = "notification_topic_name must be 1 to 256 alphanumeric characters, hyphens, or underscores."
   }
 }
 

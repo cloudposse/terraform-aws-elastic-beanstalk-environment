@@ -1060,6 +1060,13 @@ resource "aws_elastic_beanstalk_environment" "default" {
     aws_iam_role_policy_attachment.service,
     aws_iam_role_policy_attachment.enhanced_health,
   ]
+
+  lifecycle {
+    precondition {
+      condition     = !(var.notification_topic_arn != null && var.notification_topic_name != null)
+      error_message = "notification_topic_arn and notification_topic_name are mutually exclusive; specify only one."
+    }
+  }
 }
 
 resource "random_string" "elb_logs_suffix" {

@@ -46,15 +46,14 @@ run "defaults_omit_xray_and_sns_settings" {
   }
 }
 
-run "xray_and_sns_configured" {
+run "xray_and_sns_topic_arn_configured" {
   command = plan
 
   variables {
-    xray_enabled            = true
-    notification_endpoint   = "alerts@example.com"
-    notification_protocol   = "email"
-    notification_topic_arn  = "arn:aws:sns:us-east-2:111122223333:eb-alerts"
-    notification_topic_name = "eb-alerts"
+    xray_enabled           = true
+    notification_endpoint  = "alerts@example.com"
+    notification_protocol  = "email"
+    notification_topic_arn = "arn:aws:sns:us-east-2:111122223333:eb-alerts"
   }
 
   assert {
@@ -88,6 +87,16 @@ run "xray_and_sns_configured" {
     ]) == "arn:aws:sns:us-east-2:111122223333:eb-alerts"
     error_message = "Notification Topic ARN should match input"
   }
+}
+
+run "sns_topic_name_configured" {
+  command = plan
+
+  variables {
+    notification_endpoint   = "alerts@example.com"
+    notification_protocol   = "email"
+    notification_topic_name = "eb-alerts"
+  }
 
   assert {
     condition = one([
@@ -112,6 +121,27 @@ run "xray_explicitly_false" {
     ]) == "false"
     error_message = "XRayEnabled should be \"false\" when explicitly disabled"
   }
+}
+
+run "reject_both_topic_arn_and_name" {
+  command = plan
+
+  variables {
+    notification_topic_arn  = "arn:aws:sns:us-east-2:111122223333:eb-alerts"
+    notification_topic_name = "eb-alerts"
+  }
+
+  expect_failures = [aws_elastic_beanstalk_environment.default]
+}
+
+run "reject_empty_notification_endpoint" {
+  command = plan
+
+  variables {
+    notification_endpoint = "   "
+  }
+
+  expect_failures = [var.notification_endpoint]
 }
 
 run "reject_invalid_notification_protocol" {
@@ -139,6 +169,16 @@ run "reject_empty_notification_topic_name" {
 
   variables {
     notification_topic_name = ""
+  }
+
+  expect_failures = [var.notification_topic_name]
+}
+
+run "reject_invalid_chars_notification_topic_name" {
+  command = plan
+
+  variables {
+    notification_topic_name = "invalid topic!"
   }
 
   expect_failures = [var.notification_topic_name]
