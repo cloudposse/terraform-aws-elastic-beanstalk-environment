@@ -218,7 +218,7 @@ variable "deployment_policy" {
 variable "traffic_splitting_new_version_percent" {
   type        = number
   default     = null
-  description = "Initial percentage of incoming client traffic shifted to instances running the new application version during a `TrafficSplitting` deployment (`aws:elasticbeanstalk:trafficsplitting` -> `NewVersionPercent`). Valid values are integers from `1` to `100` (AWS default: `10`)."
+  description = "Initial percentage of incoming client traffic shifted to instances running the new application version during a `TrafficSplitting` deployment (`aws:elasticbeanstalk:trafficsplitting` -> `NewVersionPercent`). Valid values are integers from `1` to `100` (AWS default: `10`). Applies only to `WebServer`, `LoadBalanced` environments with `loadbalancer_type = \"application\"` and `deployment_policy = \"TrafficSplitting\"`."
 
   validation {
     condition     = var.traffic_splitting_new_version_percent == null || (var.traffic_splitting_new_version_percent >= 1 && var.traffic_splitting_new_version_percent <= 100 && floor(var.traffic_splitting_new_version_percent) == var.traffic_splitting_new_version_percent)
@@ -229,7 +229,7 @@ variable "traffic_splitting_new_version_percent" {
 variable "traffic_splitting_evaluation_time" {
   type        = number
   default     = null
-  description = "Time period, in minutes, that Elastic Beanstalk waits after an initial healthy deployment before shifting all incoming client traffic to the new application version during a `TrafficSplitting` deployment (`aws:elasticbeanstalk:trafficsplitting` -> `EvaluationTime`). Valid values are integers from `3` to `600` (AWS default: `5`)."
+  description = "Time period, in minutes, that Elastic Beanstalk waits after an initial healthy deployment before shifting all incoming client traffic to the new application version during a `TrafficSplitting` deployment (`aws:elasticbeanstalk:trafficsplitting` -> `EvaluationTime`). Valid values are integers from `3` to `600` (AWS default: `5`). Applies only to `WebServer`, `LoadBalanced` environments with `loadbalancer_type = \"application\"` and `deployment_policy = \"TrafficSplitting\"`."
 
   validation {
     condition     = var.traffic_splitting_evaluation_time == null || (var.traffic_splitting_evaluation_time >= 3 && var.traffic_splitting_evaluation_time <= 600 && floor(var.traffic_splitting_evaluation_time) == var.traffic_splitting_evaluation_time)

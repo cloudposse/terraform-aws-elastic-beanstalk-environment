@@ -90,6 +90,16 @@ run "reject_percent_out_of_range" {
   expect_failures = [var.traffic_splitting_new_version_percent]
 }
 
+run "reject_percent_above_maximum" {
+  command = plan
+
+  variables {
+    traffic_splitting_new_version_percent = 101
+  }
+
+  expect_failures = [var.traffic_splitting_new_version_percent]
+}
+
 run "reject_percent_non_integer" {
   command = plan
 
@@ -115,6 +125,16 @@ run "reject_evaluation_time_above_maximum" {
 
   variables {
     traffic_splitting_evaluation_time = 601
+  }
+
+  expect_failures = [var.traffic_splitting_evaluation_time]
+}
+
+run "reject_evaluation_time_non_integer" {
+  command = plan
+
+  variables {
+    traffic_splitting_evaluation_time = 5.5
   }
 
   expect_failures = [var.traffic_splitting_evaluation_time]
