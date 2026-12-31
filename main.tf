@@ -265,157 +265,176 @@ locals {
   # https://github.com/terraform-providers/terraform-provider-aws/issues/3963
   tags = { for t in keys(module.this.tags) : t => module.this.tags[t] if t != "Name" && t != "Namespace" }
 
-  classic_elb_settings = [
-    {
-      namespace = "aws:elb:loadbalancer"
-      name      = "CrossZone"
-      value     = var.loadbalancer_crosszone
-    },
-    {
-      namespace = "aws:elb:loadbalancer"
-      name      = "SecurityGroups"
-      value     = join(",", sort(var.loadbalancer_security_groups))
-    },
-    {
-      namespace = "aws:elb:loadbalancer"
-      name      = "ManagedSecurityGroup"
-      value     = var.loadbalancer_managed_security_group
-    },
+  classic_elb_settings = concat(
+    [
+      {
+        namespace = "aws:elb:loadbalancer"
+        name      = "CrossZone"
+        value     = var.loadbalancer_crosszone
+      },
+      {
+        namespace = "aws:elb:listener"
+        name      = "ListenerProtocol"
+        value     = "HTTP"
+      },
+      {
+        namespace = "aws:elb:listener"
+        name      = "InstancePort"
+        value     = var.application_port
+      },
+      {
+        namespace = "aws:elb:listener"
+        name      = "ListenerEnabled"
+        value     = var.http_listener_enabled || var.loadbalancer_certificate_arn == "" ? "true" : "false"
+      },
+      {
+        namespace = "aws:elb:listener:443"
+        name      = "ListenerProtocol"
+        value     = "HTTPS"
+      },
+      {
+        namespace = "aws:elb:listener:443"
+        name      = "InstancePort"
+        value     = var.application_port
+      },
+      {
+        namespace = "aws:elb:listener:443"
+        name      = "ListenerEnabled"
+        value     = var.loadbalancer_certificate_arn == "" ? "false" : "true"
+      },
+      {
+        namespace = "aws:elb:listener:${var.ssh_listener_port}"
+        name      = "ListenerProtocol"
+        value     = "TCP"
+      },
+      {
+        namespace = "aws:elb:listener:${var.ssh_listener_port}"
+        name      = "InstancePort"
+        value     = "22"
+      },
+      {
+        namespace = "aws:elb:listener:${var.ssh_listener_port}"
+        name      = "ListenerEnabled"
+        value     = var.ssh_listener_enabled
+      },
+      {
+        namespace = "aws:elb:policies"
+        name      = "ConnectionSettingIdleTimeout"
+        value     = var.loadbalancer_connection_idle_timeout
+      },
+      {
+        namespace = "aws:elb:policies"
+        name      = "ConnectionDrainingEnabled"
+        value     = "true"
+      },
+    ],
+    length(var.loadbalancer_security_groups) > 0 ? [
+      {
+        namespace = "aws:elb:loadbalancer"
+        name      = "SecurityGroups"
+        value     = join(",", sort(var.loadbalancer_security_groups))
+      }
+    ] : [],
+    var.loadbalancer_managed_security_group != "" ? [
+      {
+        namespace = "aws:elb:loadbalancer"
+        name      = "ManagedSecurityGroup"
+        value     = var.loadbalancer_managed_security_group
+      }
+    ] : [],
+    var.loadbalancer_certificate_arn != "" ? [
+      {
+        namespace = "aws:elb:listener:443"
+        name      = "SSLCertificateId"
+        value     = var.loadbalancer_certificate_arn
+      }
+    ] : [],
+  )
 
-    {
-      namespace = "aws:elb:listener"
-      name      = "ListenerProtocol"
-      value     = "HTTP"
-    },
-    {
-      namespace = "aws:elb:listener"
-      name      = "InstancePort"
-      value     = var.application_port
-    },
-    {
-      namespace = "aws:elb:listener"
-      name      = "ListenerEnabled"
-      value     = var.http_listener_enabled || var.loadbalancer_certificate_arn == "" ? "true" : "false"
-    },
-    {
-      namespace = "aws:elb:listener:443"
-      name      = "ListenerProtocol"
-      value     = "HTTPS"
-    },
-    {
-      namespace = "aws:elb:listener:443"
-      name      = "InstancePort"
-      value     = var.application_port
-    },
-    {
-      namespace = "aws:elb:listener:443"
-      name      = "SSLCertificateId"
-      value     = var.loadbalancer_certificate_arn
-    },
-    {
-      namespace = "aws:elb:listener:443"
-      name      = "ListenerEnabled"
-      value     = var.loadbalancer_certificate_arn == "" ? "false" : "true"
-    },
-    {
-      namespace = "aws:elb:listener:${var.ssh_listener_port}"
-      name      = "ListenerProtocol"
-      value     = "TCP"
-    },
-    {
-      namespace = "aws:elb:listener:${var.ssh_listener_port}"
-      name      = "InstancePort"
-      value     = "22"
-    },
-    {
-      namespace = "aws:elb:listener:${var.ssh_listener_port}"
-      name      = "ListenerEnabled"
-      value     = var.ssh_listener_enabled
-    },
-    {
-      namespace = "aws:elb:policies"
-      name      = "ConnectionSettingIdleTimeout"
-      value     = var.loadbalancer_connection_idle_timeout
-    },
-    {
-      namespace = "aws:elb:policies"
-      name      = "ConnectionDrainingEnabled"
-      value     = "true"
-    },
-  ]
-
-  generic_alb_settings = [
+  generic_alb_settings = length(var.loadbalancer_security_groups) > 0 ? [
     {
       namespace = "aws:elbv2:loadbalancer"
       name      = "SecurityGroups"
       value     = join(",", sort(var.loadbalancer_security_groups))
     }
-  ]
+  ] : []
 
-  shared_alb_settings = [
-    {
-      namespace = "aws:elasticbeanstalk:environment"
-      name      = "LoadBalancerIsShared"
-      value     = "true"
-    },
-    {
-      namespace = "aws:elbv2:loadbalancer"
-      name      = "SharedLoadBalancer"
-      value     = var.shared_loadbalancer_arn
-    }
-  ]
+  shared_alb_settings = concat(
+    [
+      {
+        namespace = "aws:elasticbeanstalk:environment"
+        name      = "LoadBalancerIsShared"
+        value     = "true"
+      },
+    ],
+    var.shared_loadbalancer_arn != "" ? [
+      {
+        namespace = "aws:elbv2:loadbalancer"
+        name      = "SharedLoadBalancer"
+        value     = var.shared_loadbalancer_arn
+      }
+    ] : [],
+  )
 
-  alb_settings = [
-    {
-      namespace = "aws:elbv2:listener:default"
-      name      = "ListenerEnabled"
-      value     = var.http_listener_enabled || var.loadbalancer_certificate_arn == "" ? "true" : "false"
-    },
-    {
-      namespace = "aws:elbv2:loadbalancer"
-      name      = "ManagedSecurityGroup"
-      value     = var.loadbalancer_managed_security_group
-    },
-    {
-      namespace = "aws:elbv2:listener:443"
-      name      = "ListenerEnabled"
-      value     = var.loadbalancer_certificate_arn == "" ? "false" : "true"
-    },
-    {
-      namespace = "aws:elbv2:listener:443"
-      name      = "Protocol"
-      value     = "HTTPS"
-    },
-    {
-      namespace = "aws:elbv2:listener:443"
-      name      = "SSLCertificateArns"
-      value     = var.loadbalancer_certificate_arn
-    },
-    {
-      namespace = "aws:elbv2:listener:443"
-      name      = "SSLPolicy"
-      value     = var.loadbalancer_type == "application" ? var.loadbalancer_ssl_policy : ""
-    },
-    ###===================== Application Load Balancer Health check settings =====================================================###
-    # The Application Load Balancer health check does not take into account the Elastic Beanstalk health check path
-    # http://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environments-cfg-applicationloadbalancer.html
-    # http://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environments-cfg-applicationloadbalancer.html#alb-default-process.config
-    {
-      namespace = "aws:elasticbeanstalk:environment:process:default"
-      name      = "HealthCheckPath"
-      value     = var.healthcheck_url
-    },
-    {
-      namespace = "aws:elasticbeanstalk:environment:process:default"
-      name      = "MatcherHTTPCode"
-      value     = join(",", sort(var.healthcheck_httpcodes_to_match))
-    },
-    {
-      namespace = "aws:elasticbeanstalk:environment:process:default"
-      name      = "HealthCheckTimeout"
-      value     = var.healthcheck_timeout
-    }
-  ]
+  alb_settings = concat(
+    [
+      {
+        namespace = "aws:elbv2:listener:default"
+        name      = "ListenerEnabled"
+        value     = var.http_listener_enabled || var.loadbalancer_certificate_arn == "" ? "true" : "false"
+      },
+      {
+        namespace = "aws:elbv2:listener:443"
+        name      = "ListenerEnabled"
+        value     = var.loadbalancer_certificate_arn == "" ? "false" : "true"
+      },
+      {
+        namespace = "aws:elbv2:listener:443"
+        name      = "Protocol"
+        value     = "HTTPS"
+      },
+      ###===================== Application Load Balancer Health check settings =====================================================###
+      # The Application Load Balancer health check does not take into account the Elastic Beanstalk health check path
+      # http://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environments-cfg-applicationloadbalancer.html
+      # http://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environments-cfg-applicationloadbalancer.html#alb-default-process.config
+      {
+        namespace = "aws:elasticbeanstalk:environment:process:default"
+        name      = "HealthCheckPath"
+        value     = var.healthcheck_url
+      },
+      {
+        namespace = "aws:elasticbeanstalk:environment:process:default"
+        name      = "MatcherHTTPCode"
+        value     = join(",", sort(var.healthcheck_httpcodes_to_match))
+      },
+      {
+        namespace = "aws:elasticbeanstalk:environment:process:default"
+        name      = "HealthCheckTimeout"
+        value     = var.healthcheck_timeout
+      },
+    ],
+    var.loadbalancer_managed_security_group != "" ? [
+      {
+        namespace = "aws:elbv2:loadbalancer"
+        name      = "ManagedSecurityGroup"
+        value     = var.loadbalancer_managed_security_group
+      }
+    ] : [],
+    var.loadbalancer_certificate_arn != "" ? [
+      {
+        namespace = "aws:elbv2:listener:443"
+        name      = "SSLCertificateArns"
+        value     = var.loadbalancer_certificate_arn
+      }
+    ] : [],
+    var.loadbalancer_ssl_policy != "" ? [
+      {
+        namespace = "aws:elbv2:listener:443"
+        name      = "SSLPolicy"
+        value     = var.loadbalancer_ssl_policy
+      }
+    ] : [],
+  )
 
   alb_settings_logging = !var.loadbalancer_is_shared && var.enable_loadbalancer_logs ? [
     {
@@ -447,43 +466,49 @@ locals {
   ]
 
   # Settings for beanstalk managed elb only (so not for shared ALB)
-  beanstalk_elb_settings = [
-    {
-      namespace = "aws:ec2:vpc"
-      name      = "ELBSubnets"
-      value     = join(",", sort(var.loadbalancer_subnets))
-    },
-    {
-      namespace = "aws:elasticbeanstalk:environment:process:default"
-      name      = "Port"
-      value     = var.application_port
-    },
-    {
-      namespace = "aws:elasticbeanstalk:environment:process:default"
-      name      = "Protocol"
-      value     = var.loadbalancer_type == "network" ? "TCP" : "HTTP"
-    },
-    {
-      namespace = "aws:ec2:vpc"
-      name      = "ELBScheme"
-      value     = var.environment_type == "LoadBalanced" ? var.elb_scheme : ""
-    },
-    {
-      namespace = "aws:elasticbeanstalk:environment:process:default"
-      name      = "HealthCheckInterval"
-      value     = var.healthcheck_interval
-    },
-    {
-      namespace = "aws:elasticbeanstalk:environment:process:default"
-      name      = "HealthyThresholdCount"
-      value     = var.healthcheck_healthy_threshold_count
-    },
-    {
-      namespace = "aws:elasticbeanstalk:environment:process:default"
-      name      = "UnhealthyThresholdCount"
-      value     = var.healthcheck_unhealthy_threshold_count
-    }
-  ]
+  beanstalk_elb_settings = concat(
+    [
+      {
+        namespace = "aws:elasticbeanstalk:environment:process:default"
+        name      = "Port"
+        value     = var.application_port
+      },
+      {
+        namespace = "aws:elasticbeanstalk:environment:process:default"
+        name      = "Protocol"
+        value     = var.loadbalancer_type == "network" ? "TCP" : "HTTP"
+      },
+      {
+        namespace = "aws:elasticbeanstalk:environment:process:default"
+        name      = "HealthCheckInterval"
+        value     = var.healthcheck_interval
+      },
+      {
+        namespace = "aws:elasticbeanstalk:environment:process:default"
+        name      = "HealthyThresholdCount"
+        value     = var.healthcheck_healthy_threshold_count
+      },
+      {
+        namespace = "aws:elasticbeanstalk:environment:process:default"
+        name      = "UnhealthyThresholdCount"
+        value     = var.healthcheck_unhealthy_threshold_count
+      },
+    ],
+    length(var.loadbalancer_subnets) > 0 ? [
+      {
+        namespace = "aws:ec2:vpc"
+        name      = "ELBSubnets"
+        value     = join(",", sort(var.loadbalancer_subnets))
+      }
+    ] : [],
+    var.environment_type == "LoadBalanced" && var.elb_scheme != "" ? [
+      {
+        namespace = "aws:ec2:vpc"
+        name      = "ELBScheme"
+        value     = var.elb_scheme
+      }
+    ] : [],
+  )
 
   # Select elb configuration depending on loadbalancer_type
   elb_settings_nlb        = var.loadbalancer_type == "network" ? concat(local.nlb_settings, local.generic_elb_settings, local.beanstalk_elb_settings) : []
@@ -542,11 +567,14 @@ resource "aws_elastic_beanstalk_environment" "default" {
     resource  = ""
   }
 
-  setting {
-    namespace = "aws:autoscaling:launchconfiguration"
-    name      = "SecurityGroups"
-    value     = join(",", sort(compact(concat([module.aws_security_group.id], var.associated_security_group_ids))))
-    resource  = ""
+  dynamic "setting" {
+    for_each = var.create_security_group || length(var.associated_security_group_ids) > 0 ? [1] : []
+    content {
+      namespace = "aws:autoscaling:launchconfiguration"
+      name      = "SecurityGroups"
+      value     = join(",", sort(compact(concat([module.aws_security_group.id], var.associated_security_group_ids))))
+      resource  = ""
+    }
   }
 
   setting {
@@ -583,11 +611,14 @@ resource "aws_elastic_beanstalk_environment" "default" {
     resource  = ""
   }
 
-  setting {
-    namespace = "aws:elasticbeanstalk:application:environment"
-    name      = "BASE_HOST"
-    value     = module.this.name
-    resource  = ""
+  dynamic "setting" {
+    for_each = module.this.name != "" ? [module.this.name] : []
+    content {
+      namespace = "aws:elasticbeanstalk:application:environment"
+      name      = "BASE_HOST"
+      value     = setting.value
+      resource  = ""
+    }
   }
 
   setting {
@@ -688,18 +719,14 @@ resource "aws_elastic_beanstalk_environment" "default" {
     resource  = ""
   }
 
-  setting {
-    namespace = "aws:ec2:instances"
-    name      = "SpotMaxPrice"
-    value     = var.spot_max_price == -1 ? "" : var.spot_max_price
-    resource  = ""
-  }
-
-  setting {
-    namespace = "aws:autoscaling:launchconfiguration"
-    name      = "EC2KeyName"
-    value     = var.keypair
-    resource  = ""
+  dynamic "setting" {
+    for_each = var.keypair != "" ? [var.keypair] : []
+    content {
+      namespace = "aws:autoscaling:launchconfiguration"
+      name      = "EC2KeyName"
+      value     = setting.value
+      resource  = ""
+    }
   }
 
   setting {
