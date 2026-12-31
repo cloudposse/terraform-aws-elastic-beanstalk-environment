@@ -67,6 +67,7 @@ module "elastic_beanstalk_environment" {
   force_destroy                      = var.force_destroy
 
   instance_type    = var.instance_type
+  disable_imdsv1   = var.disable_imdsv1
   root_volume_size = var.root_volume_size
   root_volume_type = var.root_volume_type
 

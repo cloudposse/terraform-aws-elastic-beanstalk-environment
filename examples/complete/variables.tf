@@ -62,6 +62,12 @@ variable "instance_type" {
   description = "Instances type"
 }
 
+variable "disable_imdsv1" {
+  type        = bool
+  default     = null
+  description = "Set to `true` to disable IMDSv1 and enforce IMDSv2 (also migrates legacy launch configurations to EC2 launch templates). Leave `null` to use the platform default."
+}
+
 variable "autoscale_min" {
   type        = number
   description = "Minumum instances to launch"
