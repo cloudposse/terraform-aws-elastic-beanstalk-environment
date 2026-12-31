@@ -122,7 +122,7 @@ variable "instance_types" {
 
   validation {
     condition = length(var.instance_types) <= 40 && alltrue([
-      for t in var.instance_types : can(regex("^[a-z0-9-]+\\.[a-z0-9-]+$", t))
+      for t in var.instance_types : can(regex("^[a-z][a-z0-9-]*\\.[a-z0-9][a-z0-9-]*$", t))
     ])
     error_message = "instance_types may contain at most 40 valid EC2 instance types (e.g. t3.micro, t4g.small)."
   }

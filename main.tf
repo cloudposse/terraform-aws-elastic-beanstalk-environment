@@ -663,7 +663,7 @@ resource "aws_elastic_beanstalk_environment" "default" {
   setting {
     namespace = "aws:ec2:instances"
     name      = "InstanceTypes"
-    value     = length(var.instance_types) > 0 ? join(",", var.instance_types) : var.instance_type
+    value     = length(var.instance_types) > 0 ? join(",", distinct(var.instance_types)) : var.instance_type
     resource  = ""
   }
 

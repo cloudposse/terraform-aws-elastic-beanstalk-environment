@@ -37,11 +37,15 @@ variables {
 run "default_backwards_compatible" {
   command = plan
 
+  variables {
+    instance_type = "t3.micro"
+  }
+
   assert {
     condition = one([
       for s in aws_elastic_beanstalk_environment.default[0].setting : s.value
       if s.namespace == "aws:ec2:instances" && s.name == "InstanceTypes"
-    ]) == "t2.micro"
+    ]) == "t3.micro"
     error_message = "Default InstanceTypes should fall back to var.instance_type"
   }
 
@@ -67,7 +71,7 @@ run "graviton_multi_instance_spot_fleet" {
 
   variables {
     instance_type            = "t3.micro"
-    instance_types           = ["t4g.medium", "t4g.small", "m7g.medium"]
+    instance_types           = ["t4g.medium", "t4g.small", "t4g.medium", "m7g.medium"]
     supported_architectures  = ["arm64", "arm64"]
     enable_spot_instances    = true
     spot_allocation_strategy = "capacity-optimized-prioritized"
@@ -78,7 +82,7 @@ run "graviton_multi_instance_spot_fleet" {
       for s in aws_elastic_beanstalk_environment.default[0].setting : s.value
       if s.namespace == "aws:ec2:instances" && s.name == "InstanceTypes"
     ]) == "t4g.medium,t4g.small,m7g.medium"
-    error_message = "instance_types should take precedence over instance_type and preserve caller order"
+    error_message = "instance_types should take precedence over instance_type, deduplicate, and preserve caller order"
   }
 
   assert {
@@ -103,6 +107,26 @@ run "reject_invalid_instance_type" {
 
   variables {
     instance_types = ["t4g.small", "invalid_instance"]
+  }
+
+  expect_failures = [var.instance_types]
+}
+
+run "reject_degenerate_instance_type" {
+  command = plan
+
+  variables {
+    instance_types = ["123.456"]
+  }
+
+  expect_failures = [var.instance_types]
+}
+
+run "reject_too_many_instance_types" {
+  command = plan
+
+  variables {
+    instance_types = [for i in range(41) : "t4g.small"]
   }
 
   expect_failures = [var.instance_types]
