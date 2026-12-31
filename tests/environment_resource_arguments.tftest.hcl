@@ -91,6 +91,20 @@ run "template_name_without_solution_stack" {
   }
 }
 
+run "empty_solution_stack_with_platform_arn" {
+  command = plan
+
+  variables {
+    solution_stack_name = ""
+    platform_arn        = "arn:aws:elasticbeanstalk:us-east-2:111122223333:platform/my-custom-platform/1.0.0"
+  }
+
+  assert {
+    condition     = aws_elastic_beanstalk_environment.default[0].platform_arn == "arn:aws:elasticbeanstalk:us-east-2:111122223333:platform/my-custom-platform/1.0.0"
+    error_message = "platform_arn should be set when solution_stack_name is empty string"
+  }
+}
+
 run "disabled_module_requires_no_platform_source" {
   command = plan
 
@@ -137,6 +151,26 @@ run "reject_invalid_platform_arn" {
   expect_failures = [var.platform_arn]
 }
 
+run "reject_platform_arn_invalid_account_id" {
+  command = plan
+
+  variables {
+    platform_arn = "arn:aws:elasticbeanstalk:us-east-2:123:platform/my-custom-platform/1.0.0"
+  }
+
+  expect_failures = [var.platform_arn]
+}
+
+run "reject_blank_template_name" {
+  command = plan
+
+  variables {
+    template_name = "   "
+  }
+
+  expect_failures = [var.template_name]
+}
+
 run "reject_invalid_cname_prefix_too_short" {
   command = plan
 
@@ -157,4 +191,27 @@ run "reject_invalid_cname_prefix_leading_hyphen" {
   }
 
   expect_failures = [var.cname_prefix]
+}
+
+run "reject_invalid_cname_prefix_uppercase" {
+  command = plan
+
+  variables {
+    solution_stack_name = "64bit Amazon Linux 2023 v4.13.10 running Python 3.14"
+    cname_prefix        = "My-App-Prod"
+  }
+
+  expect_failures = [var.cname_prefix]
+}
+
+run "reject_cname_prefix_on_worker_tier" {
+  command = plan
+
+  variables {
+    tier                = "Worker"
+    solution_stack_name = "64bit Amazon Linux 2023 v4.13.10 running Python 3.14"
+    cname_prefix        = "my-worker-app"
+  }
+
+  expect_failures = [aws_elastic_beanstalk_environment.default]
 }

@@ -174,7 +174,7 @@ variable "platform_arn" {
   description = "ARN of a custom or managed AWS Elastic Beanstalk platform version to use for the environment. Mutually exclusive with `solution_stack_name` and `template_name`."
 
   validation {
-    condition     = var.platform_arn == null || can(regex("^arn:aws[a-z-]*:elasticbeanstalk:[a-z0-9-]*:[0-9]*:platform/.+$", var.platform_arn))
+    condition     = var.platform_arn == null || can(regex("^arn:aws[a-z-]*:elasticbeanstalk:[a-z0-9-]*:([0-9]{12})?:platform/.+$", var.platform_arn))
     error_message = "platform_arn must be a valid AWS Elastic Beanstalk platform ARN."
   }
 }
@@ -185,19 +185,19 @@ variable "template_name" {
   description = "Name of an AWS Elastic Beanstalk saved configuration template to use for the environment (1 to 100 characters). Mutually exclusive with `solution_stack_name` and `platform_arn`."
 
   validation {
-    condition     = var.template_name == null || (length(var.template_name) >= 1 && length(var.template_name) <= 100)
-    error_message = "template_name must be between 1 and 100 characters."
+    condition     = var.template_name == null || (length(var.template_name) >= 1 && length(var.template_name) <= 100 && trimspace(var.template_name) != "")
+    error_message = "template_name must be between 1 and 100 non-whitespace characters."
   }
 }
 
 variable "cname_prefix" {
   type        = string
   default     = null
-  description = "Prefix to use for the fully qualified DNS name of the Elastic Beanstalk environment (`<cname_prefix>.<region>.elasticbeanstalk.com`). Must be 4 to 63 alphanumeric characters or hyphens and cannot start or end with a hyphen. Changing this forces recreation of the environment."
+  description = "Prefix to use for the fully qualified DNS name of the Elastic Beanstalk environment (`<cname_prefix>.<region>.elasticbeanstalk.com`). Must be 4 to 63 lowercase alphanumeric characters or hyphens and cannot start or end with a hyphen. Only supported for `WebServer` tier environments. Changing this forces recreation of the environment."
 
   validation {
-    condition     = var.cname_prefix == null || (length(var.cname_prefix) >= 4 && length(var.cname_prefix) <= 63 && can(regex("^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?$", var.cname_prefix)))
-    error_message = "cname_prefix must be 4 to 63 alphanumeric characters or hyphens, and cannot start or end with a hyphen."
+    condition     = var.cname_prefix == null || (length(var.cname_prefix) >= 4 && length(var.cname_prefix) <= 63 && can(regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$", var.cname_prefix)))
+    error_message = "cname_prefix must be 4 to 63 lowercase alphanumeric characters or hyphens, and cannot start or end with a hyphen."
   }
 }
 

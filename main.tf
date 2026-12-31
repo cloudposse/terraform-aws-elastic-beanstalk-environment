@@ -1017,6 +1017,11 @@ resource "aws_elastic_beanstalk_environment" "default" {
       condition     = length(compact([var.solution_stack_name, var.platform_arn, var.template_name])) == 1
       error_message = "Exactly one of solution_stack_name, platform_arn, or template_name must be specified."
     }
+
+    precondition {
+      condition     = var.cname_prefix == null || var.tier == "WebServer"
+      error_message = "cname_prefix is only supported for WebServer tier environments."
+    }
   }
 }
 
