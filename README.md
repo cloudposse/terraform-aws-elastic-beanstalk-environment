@@ -197,6 +197,16 @@ module "elastic_beanstalk_environment" {
 }
 ```
 
+To enforce EC2 Instance Metadata Service Version 2 (IMDSv2) and migrate environments from legacy Auto Scaling launch configurations to EC2 launch templates, set `disable_imdsv1 = true` (with `prefer_legacy_service_policy = false` so the service role has launch template permissions). Leave `disable_imdsv1 = null` (the default) to defer to the platform's own default.
+
+```hcl
+module "elastic_beanstalk_environment" {
+  source                       = "cloudposse/elastic-beanstalk-environment/aws"
+  disable_imdsv1               = true
+  prefer_legacy_service_policy = false
+}
+```
+
 > [!IMPORTANT]
 > In Cloud Posse's examples, we avoid pinning modules to specific versions to prevent discrepancies between the documentation
 > and the latest released versions. However, for your own projects, we strongly advise pinning each module to the exact version
@@ -290,6 +300,7 @@ module "elastic_beanstalk_environment" {
 | <a name="input_deployment_timeout"></a> [deployment\_timeout](#input\_deployment\_timeout) | Number of seconds to wait for an instance to complete executing commands | `number` | `600` | no |
 | <a name="input_description"></a> [description](#input\_description) | Short description of the Environment | `string` | `""` | no |
 | <a name="input_descriptor_formats"></a> [descriptor\_formats](#input\_descriptor\_formats) | Describe additional descriptors to be output in the `descriptors` output map.<br/>Map of maps. Keys are names of descriptors. Values are maps of the form<br/>`{<br/>   format = string<br/>   labels = list(string)<br/>}`<br/>(Type is `any` so the map values can later be enhanced to provide additional options.)<br/>`format` is a Terraform format string to be passed to the `format()` function.<br/>`labels` is a list of labels, in order, to pass to `format()` function.<br/>Label values will be normalized before being passed to `format()` so they will be<br/>identical to how they appear in `id`.<br/>Default is `{}` (`descriptors` output will be empty). | `any` | `{}` | no |
+| <a name="input_disable_imdsv1"></a> [disable\_imdsv1](#input\_disable\_imdsv1) | Set to `true` to disable Instance Metadata Service Version 1 (IMDSv1) and enforce IMDSv2 (`aws:autoscaling:launchconfiguration` -> `DisableIMDSv1`), or `false` to allow both IMDSv1 and IMDSv2. When `null` (default), the Elastic Beanstalk platform default is used. Setting `true` also migrates environments using legacy launch configurations to Amazon EC2 launch templates (requires `prefer_legacy_service_policy = false`). | `bool` | `null` | no |
 | <a name="input_dns_alias_apex_enabled"></a> [dns\_alias\_apex\_enabled](#input\_dns\_alias\_apex\_enabled) | Whether to create the A alias at the Route 53 hosted zone apex instead of the configured dns\_subdomain or default module name. Requires dns\_alias\_enabled = true. | `bool` | `false` | no |
 | <a name="input_dns_alias_enabled"></a> [dns\_alias\_enabled](#input\_dns\_alias\_enabled) | Whether to create an A alias record for the Elastic Beanstalk environment instead of a CNAME record. The environment must have a regionalized domain name. | `bool` | `false` | no |
 | <a name="input_dns_alias_zone_id"></a> [dns\_alias\_zone\_id](#input\_dns\_alias\_zone\_id) | Override the Route 53 hosted zone ID for the Elastic Beanstalk alias target. Set this when the module does not have a default ID for the selected region. | `string` | `""` | no |

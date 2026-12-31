@@ -746,6 +746,16 @@ resource "aws_elastic_beanstalk_environment" "default" {
     }
   }
 
+  dynamic "setting" {
+    for_each = var.disable_imdsv1 == null ? [] : [var.disable_imdsv1]
+    content {
+      namespace = "aws:autoscaling:launchconfiguration"
+      name      = "DisableIMDSv1"
+      value     = setting.value ? "true" : "false"
+      resource  = ""
+    }
+  }
+
   setting {
     namespace = "aws:elasticbeanstalk:command"
     name      = "BatchSizeType"

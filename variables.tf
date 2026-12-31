@@ -448,6 +448,12 @@ variable "ami_id" {
   description = "The id of the AMI to associate with the Amazon EC2 instances"
 }
 
+variable "disable_imdsv1" {
+  type        = bool
+  default     = null
+  description = "Set to `true` to disable Instance Metadata Service Version 1 (IMDSv1) and enforce IMDSv2 (`aws:autoscaling:launchconfiguration` -> `DisableIMDSv1`), or `false` to allow both IMDSv1 and IMDSv2. When `null` (default), the Elastic Beanstalk platform default is used. Setting `true` also migrates environments using legacy launch configurations to Amazon EC2 launch templates (requires `prefer_legacy_service_policy = false`)."
+}
+
 variable "deployment_batch_size_type" {
   type        = string
   default     = "Fixed"

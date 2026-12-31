@@ -212,5 +212,15 @@ usage: |2-
   }
   ```
 
+  To enforce EC2 Instance Metadata Service Version 2 (IMDSv2) and migrate environments from legacy Auto Scaling launch configurations to EC2 launch templates, set `disable_imdsv1 = true` (with `prefer_legacy_service_policy = false` so the service role has launch template permissions). Leave `disable_imdsv1 = null` (the default) to defer to the platform's own default.
+
+  ```hcl
+  module "elastic_beanstalk_environment" {
+    source                       = "cloudposse/elastic-beanstalk-environment/aws"
+    disable_imdsv1               = true
+    prefer_legacy_service_policy = false
+  }
+  ```
+
 include: []
 contributors: []
