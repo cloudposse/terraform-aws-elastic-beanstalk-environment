@@ -63,6 +63,7 @@ module "elastic_beanstalk_environment" {
   loadbalancer_type                  = var.loadbalancer_type
   elb_scheme                         = var.elb_scheme
   tier                               = var.tier
+  worker_sqsd                        = var.worker_sqsd
   version_label                      = var.version_label
   force_destroy                      = var.force_destroy
 

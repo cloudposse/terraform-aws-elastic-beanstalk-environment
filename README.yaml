@@ -212,5 +212,27 @@ usage: |2-
   }
   ```
 
+  For `Worker` tier environments, you can configure the Elastic Beanstalk SQS daemon (`aws:elasticbeanstalk:sqsd`) via `worker_sqsd`:
+
+  ```hcl
+  module "elastic_beanstalk_worker" {
+    source = "cloudposse/elastic-beanstalk-environment/aws"
+    tier   = "Worker"
+
+    worker_sqsd = {
+      worker_queue_url         = "https://sqs.us-east-1.amazonaws.com/111122223333/my-worker-queue"
+      http_path                = "/tasks"
+      mime_type                = "application/json"
+      http_connections         = 25
+      connect_timeout          = 5
+      inactivity_timeout       = 300
+      visibility_timeout       = 360
+      error_visibility_timeout = 10
+      retention_period         = 345600
+      max_retries              = 5
+    }
+  }
+  ```
+
 include: []
 contributors: []

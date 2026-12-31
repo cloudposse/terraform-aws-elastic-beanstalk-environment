@@ -197,6 +197,28 @@ module "elastic_beanstalk_environment" {
 }
 ```
 
+For `Worker` tier environments, you can configure the Elastic Beanstalk SQS daemon (`aws:elasticbeanstalk:sqsd`) via `worker_sqsd`:
+
+```hcl
+module "elastic_beanstalk_worker" {
+  source = "cloudposse/elastic-beanstalk-environment/aws"
+  tier   = "Worker"
+
+  worker_sqsd = {
+    worker_queue_url         = "https://sqs.us-east-1.amazonaws.com/111122223333/my-worker-queue"
+    http_path                = "/tasks"
+    mime_type                = "application/json"
+    http_connections         = 25
+    connect_timeout          = 5
+    inactivity_timeout       = 300
+    visibility_timeout       = 360
+    error_visibility_timeout = 10
+    retention_period         = 345600
+    max_retries              = 5
+  }
+}
+```
+
 > [!IMPORTANT]
 > In Cloud Posse's examples, we avoid pinning modules to specific versions to prevent discrepancies between the documentation
 > and the latest released versions. However, for your own projects, we strongly advise pinning each module to the exact version
@@ -384,6 +406,7 @@ module "elastic_beanstalk_environment" {
 | <a name="input_version_label"></a> [version\_label](#input\_version\_label) | Elastic Beanstalk Application version to deploy | `string` | `""` | no |
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | ID of the VPC in which to provision the AWS resources | `string` | n/a | yes |
 | <a name="input_wait_for_ready_timeout"></a> [wait\_for\_ready\_timeout](#input\_wait\_for\_ready\_timeout) | The maximum duration to wait for the Elastic Beanstalk Environment to be in a ready state before timing out | `string` | `"20m"` | no |
+| <a name="input_worker_sqsd"></a> [worker\_sqsd](#input\_worker\_sqsd) | Configuration for the Amazon SQS daemon (`aws:elasticbeanstalk:sqsd`) in a `Worker` tier environment. Only non-null attributes are applied; leave `null` for `WebServer` environments. | <pre>object({<br/>    worker_queue_url         = optional(string)<br/>    http_path                = optional(string)<br/>    mime_type                = optional(string)<br/>    http_connections         = optional(number)<br/>    connect_timeout          = optional(number)<br/>    inactivity_timeout       = optional(number)<br/>    visibility_timeout       = optional(number)<br/>    error_visibility_timeout = optional(number)<br/>    retention_period         = optional(number)<br/>    max_retries              = optional(number)<br/>  })</pre> | `null` | no |
 
 ## Outputs
 

@@ -185,6 +185,68 @@ variable "tier" {
   description = "Elastic Beanstalk Environment tier, 'WebServer' or 'Worker'"
 }
 
+variable "worker_sqsd" {
+  type = object({
+    worker_queue_url         = optional(string)
+    http_path                = optional(string)
+    mime_type                = optional(string)
+    http_connections         = optional(number)
+    connect_timeout          = optional(number)
+    inactivity_timeout       = optional(number)
+    visibility_timeout       = optional(number)
+    error_visibility_timeout = optional(number)
+    retention_period         = optional(number)
+    max_retries              = optional(number)
+  })
+  default     = null
+  description = "Configuration for the Amazon SQS daemon (`aws:elasticbeanstalk:sqsd`) in a `Worker` tier environment. Only non-null attributes are applied; leave `null` for `WebServer` environments."
+
+  validation {
+    condition     = var.worker_sqsd == null || var.worker_sqsd.worker_queue_url == null || startswith(var.worker_sqsd.worker_queue_url, "https://")
+    error_message = "worker_sqsd.worker_queue_url must be a valid HTTPS SQS queue URL."
+  }
+
+  validation {
+    condition     = var.worker_sqsd == null || var.worker_sqsd.http_path == null || startswith(var.worker_sqsd.http_path, "/")
+    error_message = "worker_sqsd.http_path must start with \"/\"."
+  }
+
+  validation {
+    condition     = var.worker_sqsd == null || var.worker_sqsd.http_connections == null || (var.worker_sqsd.http_connections >= 1 && var.worker_sqsd.http_connections <= 100 && floor(var.worker_sqsd.http_connections) == var.worker_sqsd.http_connections)
+    error_message = "worker_sqsd.http_connections must be an integer between 1 and 100."
+  }
+
+  validation {
+    condition     = var.worker_sqsd == null || var.worker_sqsd.connect_timeout == null || (var.worker_sqsd.connect_timeout >= 1 && var.worker_sqsd.connect_timeout <= 60 && floor(var.worker_sqsd.connect_timeout) == var.worker_sqsd.connect_timeout)
+    error_message = "worker_sqsd.connect_timeout must be an integer between 1 and 60."
+  }
+
+  validation {
+    condition     = var.worker_sqsd == null || var.worker_sqsd.inactivity_timeout == null || (var.worker_sqsd.inactivity_timeout >= 1 && var.worker_sqsd.inactivity_timeout <= 36000 && floor(var.worker_sqsd.inactivity_timeout) == var.worker_sqsd.inactivity_timeout)
+    error_message = "worker_sqsd.inactivity_timeout must be an integer between 1 and 36000."
+  }
+
+  validation {
+    condition     = var.worker_sqsd == null || var.worker_sqsd.visibility_timeout == null || (var.worker_sqsd.visibility_timeout >= 0 && var.worker_sqsd.visibility_timeout <= 43200 && floor(var.worker_sqsd.visibility_timeout) == var.worker_sqsd.visibility_timeout)
+    error_message = "worker_sqsd.visibility_timeout must be an integer between 0 and 43200."
+  }
+
+  validation {
+    condition     = var.worker_sqsd == null || var.worker_sqsd.error_visibility_timeout == null || (var.worker_sqsd.error_visibility_timeout >= 0 && var.worker_sqsd.error_visibility_timeout <= 43200 && floor(var.worker_sqsd.error_visibility_timeout) == var.worker_sqsd.error_visibility_timeout)
+    error_message = "worker_sqsd.error_visibility_timeout must be an integer between 0 and 43200."
+  }
+
+  validation {
+    condition     = var.worker_sqsd == null || var.worker_sqsd.retention_period == null || (var.worker_sqsd.retention_period >= 60 && var.worker_sqsd.retention_period <= 1209600 && floor(var.worker_sqsd.retention_period) == var.worker_sqsd.retention_period)
+    error_message = "worker_sqsd.retention_period must be an integer between 60 and 1209600."
+  }
+
+  validation {
+    condition     = var.worker_sqsd == null || var.worker_sqsd.max_retries == null || (var.worker_sqsd.max_retries >= 1 && var.worker_sqsd.max_retries <= 100 && floor(var.worker_sqsd.max_retries) == var.worker_sqsd.max_retries)
+    error_message = "worker_sqsd.max_retries must be an integer between 1 and 100."
+  }
+}
+
 variable "version_label" {
   type        = string
   default     = ""
