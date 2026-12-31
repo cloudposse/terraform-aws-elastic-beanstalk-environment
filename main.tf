@@ -437,6 +437,14 @@ locals {
     }
   ]
 
+  elbv2_ip_address_type_settings = var.loadbalancer_ip_address_type != null ? [
+    {
+      namespace = "aws:elbv2:loadbalancer"
+      name      = "IpAddressType"
+      value     = var.loadbalancer_ip_address_type
+    }
+  ] : []
+
   # Settings for all loadbalancer types (including shared ALB)
   generic_elb_settings = [
     {
@@ -486,8 +494,8 @@ locals {
   ]
 
   # Select elb configuration depending on loadbalancer_type
-  elb_settings_nlb        = var.loadbalancer_type == "network" ? concat(local.nlb_settings, local.generic_elb_settings, local.beanstalk_elb_settings) : []
-  elb_settings_alb        = var.loadbalancer_type == "application" && !var.loadbalancer_is_shared ? concat(local.alb_settings, local.generic_alb_settings, local.generic_elb_settings, local.beanstalk_elb_settings, local.alb_settings_logging) : []
+  elb_settings_nlb        = var.loadbalancer_type == "network" ? concat(local.nlb_settings, local.elbv2_ip_address_type_settings, local.generic_elb_settings, local.beanstalk_elb_settings) : []
+  elb_settings_alb        = var.loadbalancer_type == "application" && !var.loadbalancer_is_shared ? concat(local.alb_settings, local.elbv2_ip_address_type_settings, local.generic_alb_settings, local.generic_elb_settings, local.beanstalk_elb_settings, local.alb_settings_logging) : []
   elb_settings_shared_alb = var.loadbalancer_type == "application" && var.loadbalancer_is_shared ? concat(local.shared_alb_settings, local.generic_alb_settings, local.generic_elb_settings) : []
   elb_setting_classic     = var.loadbalancer_type == "classic" ? concat(local.classic_elb_settings, local.generic_elb_settings, local.beanstalk_elb_settings) : []
 
@@ -1008,6 +1016,13 @@ resource "aws_elastic_beanstalk_environment" "default" {
     aws_iam_role_policy_attachment.service,
     aws_iam_role_policy_attachment.enhanced_health,
   ]
+
+  lifecycle {
+    precondition {
+      condition     = var.loadbalancer_ip_address_type == null || (var.tier == "WebServer" && var.environment_type == "LoadBalanced" && (var.loadbalancer_type == "network" || (var.loadbalancer_type == "application" && !var.loadbalancer_is_shared)))
+      error_message = "loadbalancer_ip_address_type is only supported for WebServer LoadBalanced environments with a dedicated Application Load Balancer or Network Load Balancer."
+    }
+  }
 }
 
 resource "random_string" "elb_logs_suffix" {

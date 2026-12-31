@@ -23,6 +23,12 @@ variable "loadbalancer_type" {
   description = "Load Balancer type, e.g. 'application' or 'classic'"
 }
 
+variable "loadbalancer_ip_address_type" {
+  type        = string
+  default     = null
+  description = "IP address type for the load balancer (`ipv4` or `dualstack`). Only supported for dedicated ALB or NLB."
+}
+
 variable "dns_zone_id" {
   type        = list(string)
   description = "Route53 parent zone ID. The module will create sub-domain DNS record in the parent zone for the EB environment"

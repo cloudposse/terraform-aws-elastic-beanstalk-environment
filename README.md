@@ -197,6 +197,16 @@ module "elastic_beanstalk_environment" {
 }
 ```
 
+To enable IPv6 alongside IPv4 on a dedicated Application Load Balancer or Network Load Balancer (requires IPv6 CIDR blocks on your VPC and all subnets), set `loadbalancer_ip_address_type = "dualstack"`. Note that when `dns_alias_enabled = true`, the module creates an `A` alias record only; use the default `CNAME` (`dns_alias_enabled = false`) or add a separate `AAAA` alias record for IPv6 DNS resolution on a custom domain.
+
+```hcl
+module "elastic_beanstalk_environment" {
+  source                       = "cloudposse/elastic-beanstalk-environment/aws"
+  loadbalancer_type            = "application"
+  loadbalancer_ip_address_type = "dualstack"
+}
+```
+
 > [!IMPORTANT]
 > In Cloud Posse's examples, we avoid pinning modules to specific versions to prevent discrepancies between the documentation
 > and the latest released versions. However, for your own projects, we strongly advise pinning each module to the exact version
@@ -330,6 +340,7 @@ module "elastic_beanstalk_environment" {
 | <a name="input_loadbalancer_certificate_arn"></a> [loadbalancer\_certificate\_arn](#input\_loadbalancer\_certificate\_arn) | Load Balancer SSL certificate ARN. The certificate must be present in AWS Certificate Manager | `string` | `""` | no |
 | <a name="input_loadbalancer_connection_idle_timeout"></a> [loadbalancer\_connection\_idle\_timeout](#input\_loadbalancer\_connection\_idle\_timeout) | Classic load balancer only: Number of seconds that the load balancer waits for any data to be sent or received over the connection. If no data has been sent or received after this time period elapses, the load balancer closes the connection. | `number` | `60` | no |
 | <a name="input_loadbalancer_crosszone"></a> [loadbalancer\_crosszone](#input\_loadbalancer\_crosszone) | Configure the classic load balancer to route traffic evenly across all instances in all Availability Zones rather than only within each zone. | `bool` | `true` | no |
+| <a name="input_loadbalancer_ip_address_type"></a> [loadbalancer\_ip\_address\_type](#input\_loadbalancer\_ip\_address\_type) | IP address type for the environment's load balancer (`aws:elbv2:loadbalancer` -> `IpAddressType`). Valid values are `ipv4` and `dualstack` (enables IPv6 alongside IPv4). Only supported for WebServer LoadBalanced environments with a dedicated Application Load Balancer or Network Load Balancer; requires IPv6 CIDR blocks on the VPC and all subnets. | `string` | `null` | no |
 | <a name="input_loadbalancer_is_shared"></a> [loadbalancer\_is\_shared](#input\_loadbalancer\_is\_shared) | Flag to create a shared application loadbalancer. Only when loadbalancer\_type = "application" https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environments-cfg-alb-shared.html | `bool` | `false` | no |
 | <a name="input_loadbalancer_managed_security_group"></a> [loadbalancer\_managed\_security\_group](#input\_loadbalancer\_managed\_security\_group) | Load balancer managed security group | `string` | `""` | no |
 | <a name="input_loadbalancer_redirect_http_to_https"></a> [loadbalancer\_redirect\_http\_to\_https](#input\_loadbalancer\_redirect\_http\_to\_https) | Redirect HTTP traffic to HTTPS listener | `bool` | `false` | no |

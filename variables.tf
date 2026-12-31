@@ -26,6 +26,17 @@ variable "loadbalancer_type" {
   description = "Load Balancer type, e.g. 'application' or 'classic'"
 }
 
+variable "loadbalancer_ip_address_type" {
+  type        = string
+  default     = null
+  description = "IP address type for the environment's load balancer (`aws:elbv2:loadbalancer` -> `IpAddressType`). Valid values are `ipv4` and `dualstack` (enables IPv6 alongside IPv4). Only supported for WebServer LoadBalanced environments with a dedicated Application Load Balancer or Network Load Balancer; requires IPv6 CIDR blocks on the VPC and all subnets."
+
+  validation {
+    condition     = var.loadbalancer_ip_address_type == null || contains(["ipv4", "dualstack"], var.loadbalancer_ip_address_type)
+    error_message = "loadbalancer_ip_address_type must be either \"ipv4\" or \"dualstack\"."
+  }
+}
+
 variable "loadbalancer_is_shared" {
   type        = bool
   default     = false
