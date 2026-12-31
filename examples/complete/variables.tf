@@ -62,6 +62,24 @@ variable "instance_type" {
   description = "Instances type"
 }
 
+variable "instance_types" {
+  type        = list(string)
+  default     = []
+  description = "Ordered list of EC2 instance types. When non-empty, takes precedence over `instance_type`."
+}
+
+variable "supported_architectures" {
+  type        = list(string)
+  default     = []
+  description = "List of EC2 processor architectures (`arm64`, `x86_64`, `i386`)."
+}
+
+variable "spot_allocation_strategy" {
+  type        = string
+  default     = null
+  description = "Spot Instance allocation strategy (`capacity-optimized`, `price-capacity-optimized`, `capacity-optimized-prioritized`, or `lowest-price`)."
+}
+
 variable "autoscale_min" {
   type        = number
   description = "Minumum instances to launch"

@@ -111,13 +111,52 @@ variable "availability_zone_selector" {
 variable "instance_type" {
   type        = string
   default     = "t2.micro"
-  description = "Instances type"
+  description = "EC2 instance type. Ignored when `instance_types` is non-empty."
+}
+
+variable "instance_types" {
+  type        = list(string)
+  default     = []
+  nullable    = false
+  description = "Ordered list of 1 to 40 EC2 instance types for `aws:ec2:instances` (`InstanceTypes`), e.g. `[\"t4g.small\", \"t4g.medium\"]`. When non-empty, takes precedence over `instance_type`. All instance types must belong to the same processor architecture."
+
+  validation {
+    condition = length(var.instance_types) <= 40 && alltrue([
+      for t in var.instance_types : can(regex("^[a-z0-9-]+\\.[a-z0-9-]+$", t))
+    ])
+    error_message = "instance_types may contain at most 40 valid EC2 instance types (e.g. t3.micro, t4g.small)."
+  }
+}
+
+variable "supported_architectures" {
+  type        = list(string)
+  default     = []
+  nullable    = false
+  description = "List of EC2 processor architectures for `aws:ec2:instances` (`SupportedArchitectures`). Valid values are `arm64` (AWS Graviton), `x86_64`, and `i386`."
+
+  validation {
+    condition = alltrue([
+      for arch in var.supported_architectures : contains(["arm64", "x86_64", "i386"], arch)
+    ])
+    error_message = "Each entry in supported_architectures must be one of \"arm64\", \"x86_64\", or \"i386\"."
+  }
 }
 
 variable "enable_spot_instances" {
   type        = bool
   default     = false
   description = "Enable Spot Instance requests for your environment"
+}
+
+variable "spot_allocation_strategy" {
+  type        = string
+  default     = null
+  description = "Spot Instance allocation strategy (`aws:ec2:instances` -> `SpotAllocationStrategy`). Valid values are `capacity-optimized`, `price-capacity-optimized`, `capacity-optimized-prioritized`, and `lowest-price`. Relevant only when `enable_spot_instances` is true."
+
+  validation {
+    condition     = var.spot_allocation_strategy == null || contains(["capacity-optimized", "price-capacity-optimized", "capacity-optimized-prioritized", "lowest-price"], var.spot_allocation_strategy)
+    error_message = "spot_allocation_strategy must be one of \"capacity-optimized\", \"price-capacity-optimized\", \"capacity-optimized-prioritized\", or \"lowest-price\"."
+  }
 }
 
 variable "spot_fleet_on_demand_base" {
