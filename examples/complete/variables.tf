@@ -107,6 +107,24 @@ variable "rolling_update_type" {
   description = "`Health` or `Immutable`. Set it to `Immutable` to apply the configuration change to a fresh group of instances"
 }
 
+variable "deployment_policy" {
+  type        = string
+  default     = "Rolling"
+  description = "Use the DeploymentPolicy option to set the deployment type. The following values are supported: `AllAtOnce`, `Rolling`, `RollingWithAdditionalBatch`, `Immutable`, `TrafficSplitting`"
+}
+
+variable "traffic_splitting_new_version_percent" {
+  type        = number
+  default     = null
+  description = "Initial percentage of incoming client traffic shifted to the new application version during a `TrafficSplitting` deployment (1 to 100)."
+}
+
+variable "traffic_splitting_evaluation_time" {
+  type        = number
+  default     = null
+  description = "Evaluation period in minutes before shifting all traffic to the new application version during a `TrafficSplitting` deployment (3 to 600)."
+}
+
 variable "updating_min_in_service" {
   type        = number
   description = "Minimum number of instances in service during update"
