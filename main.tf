@@ -964,6 +964,58 @@ resource "aws_elastic_beanstalk_environment" "default" {
     resource  = ""
   }
 
+  ###=========================== X-Ray & SNS Notifications ========================== ###
+
+  dynamic "setting" {
+    for_each = var.xray_enabled == null ? [] : [var.xray_enabled]
+    content {
+      namespace = "aws:elasticbeanstalk:xray"
+      name      = "XRayEnabled"
+      value     = setting.value ? "true" : "false"
+      resource  = ""
+    }
+  }
+
+  dynamic "setting" {
+    for_each = var.notification_endpoint == null ? [] : [var.notification_endpoint]
+    content {
+      namespace = "aws:elasticbeanstalk:sns:topics"
+      name      = "Notification Endpoint"
+      value     = setting.value
+      resource  = ""
+    }
+  }
+
+  dynamic "setting" {
+    for_each = var.notification_protocol == null ? [] : [var.notification_protocol]
+    content {
+      namespace = "aws:elasticbeanstalk:sns:topics"
+      name      = "Notification Protocol"
+      value     = setting.value
+      resource  = ""
+    }
+  }
+
+  dynamic "setting" {
+    for_each = var.notification_topic_arn == null ? [] : [var.notification_topic_arn]
+    content {
+      namespace = "aws:elasticbeanstalk:sns:topics"
+      name      = "Notification Topic ARN"
+      value     = setting.value
+      resource  = ""
+    }
+  }
+
+  dynamic "setting" {
+    for_each = var.notification_topic_name == null ? [] : [var.notification_topic_name]
+    content {
+      namespace = "aws:elasticbeanstalk:sns:topics"
+      name      = "Notification Topic Name"
+      value     = setting.value
+      resource  = ""
+    }
+  }
+
   # Add additional Elastic Beanstalk settings
   # For full list of options, see https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/command-options-general.html
   dynamic "setting" {

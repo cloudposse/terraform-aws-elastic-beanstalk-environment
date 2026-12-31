@@ -245,6 +245,51 @@ variable "health_streaming_retention_in_days" {
   description = "The number of days to keep the archived health data before it expires."
 }
 
+variable "xray_enabled" {
+  type        = bool
+  default     = null
+  description = "Set to `true` to run the AWS X-Ray daemon on the instances in your environment (`aws:elasticbeanstalk:xray` -> `XRayEnabled`). When `null` (default), the setting is omitted."
+}
+
+variable "notification_endpoint" {
+  type        = string
+  default     = null
+  description = "Endpoint where Elastic Beanstalk sends event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Endpoint`), such as an email address or URL."
+}
+
+variable "notification_protocol" {
+  type        = string
+  default     = null
+  description = "Protocol used to send notifications to `notification_endpoint` (`aws:elasticbeanstalk:sns:topics` -> `Notification Protocol`). Valid values are `http`, `https`, `email`, `email-json`, and `sqs` (AWS default: `email`)."
+
+  validation {
+    condition     = var.notification_protocol == null || contains(["http", "https", "email", "email-json", "sqs"], var.notification_protocol)
+    error_message = "notification_protocol must be one of \"http\", \"https\", \"email\", \"email-json\", or \"sqs\"."
+  }
+}
+
+variable "notification_topic_arn" {
+  type        = string
+  default     = null
+  description = "Amazon Resource Name (ARN) of an existing SNS topic for Elastic Beanstalk event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Topic ARN`)."
+
+  validation {
+    condition     = var.notification_topic_arn == null || can(regex("^arn:aws[a-z-]*:sns:[a-z0-9-]+:[0-9]{12}:[^:\\s]+$", var.notification_topic_arn))
+    error_message = "notification_topic_arn must be a valid AWS SNS topic ARN."
+  }
+}
+
+variable "notification_topic_name" {
+  type        = string
+  default     = null
+  description = "Name of the SNS topic for Elastic Beanstalk event notifications (`aws:elasticbeanstalk:sns:topics` -> `Notification Topic Name`)."
+
+  validation {
+    condition     = var.notification_topic_name == null || (length(var.notification_topic_name) >= 1 && length(var.notification_topic_name) <= 256)
+    error_message = "notification_topic_name must be between 1 and 256 characters."
+  }
+}
+
 variable "healthcheck_url" {
   type        = string
   default     = "/"

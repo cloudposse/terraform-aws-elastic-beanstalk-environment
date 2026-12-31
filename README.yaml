@@ -212,5 +212,17 @@ usage: |2-
   }
   ```
 
+  To enable the AWS X-Ray daemon on environment instances or subscribe to Elastic Beanstalk SNS event notifications, set `xray_enabled` and/or the `notification_*` inputs:
+
+  ```hcl
+  module "elastic_beanstalk_environment" {
+    source                 = "cloudposse/elastic-beanstalk-environment/aws"
+    xray_enabled           = true
+    notification_endpoint  = "alerts@example.com"
+    notification_protocol  = "email"
+    notification_topic_arn = "arn:aws:sns:us-east-1:111122223333:eb-alerts"
+  }
+  ```
+
 include: []
 contributors: []

@@ -121,6 +121,12 @@ module "elastic_beanstalk_environment" {
   s3_bucket_versioning_enabled = var.s3_bucket_versioning_enabled
   enable_loadbalancer_logs     = var.enable_loadbalancer_logs
 
+  xray_enabled            = var.xray_enabled
+  notification_endpoint   = var.notification_endpoint
+  notification_protocol   = var.notification_protocol
+  notification_topic_arn  = var.notification_topic_arn
+  notification_topic_name = var.notification_topic_name
+
   context = module.this.context
 }
 
