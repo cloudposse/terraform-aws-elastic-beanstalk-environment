@@ -197,7 +197,7 @@ module "elastic_beanstalk_environment" {
 }
 ```
 
-To enable IPv6 alongside IPv4 on a dedicated Application Load Balancer or Network Load Balancer (requires IPv6 CIDR blocks on your VPC and all subnets), set `loadbalancer_ip_address_type = "dualstack"`.
+To enable IPv6 alongside IPv4 on a dedicated Application Load Balancer or Network Load Balancer (requires IPv6 CIDR blocks on your VPC and all subnets), set `loadbalancer_ip_address_type = "dualstack"`. Note that when `dns_alias_enabled = true`, the module creates an `A` alias record only; use the default `CNAME` (`dns_alias_enabled = false`) or add a separate `AAAA` alias record for IPv6 DNS resolution on a custom domain.
 
 ```hcl
 module "elastic_beanstalk_environment" {

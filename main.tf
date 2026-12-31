@@ -437,7 +437,7 @@ locals {
     }
   ]
 
-  elbv2_ip_address_type_settings = var.loadbalancer_ip_address_type != null && var.environment_type == "LoadBalanced" && (var.loadbalancer_type == "network" || (var.loadbalancer_type == "application" && !var.loadbalancer_is_shared)) ? [
+  elbv2_ip_address_type_settings = var.loadbalancer_ip_address_type != null ? [
     {
       namespace = "aws:elbv2:loadbalancer"
       name      = "IpAddressType"
